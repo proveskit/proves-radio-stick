@@ -32,10 +32,14 @@ with about 170 connections open, so the grid maze router closes the board instea
 
 | Step | Command | What it does |
 |---|---|---|
+| S1. Schematic | `git show c07f66a:proves_radio_stick_V4/proves_radio_stick_V4.kicad_sch > ../proves_radio_stick_V4.kicad_sch && rm -f ../rf.kicad_sch && python3 gen_v4_schematic.py` | Writes `rf.kicad_sch` (one A1 sheet, blocks from `sch_build.py`, geometry in `sch_geom.py`) and tidies the root; part numbers come from `v4_supply.csv` |
+| S2. Overlap check | `kicad-cli sch export svg -o svg ../proves_radio_stick_V4.kicad_sch`, then `python3 sch_overlap.py ../rf.kicad_sch svg/proves_radio_stick_V4-RF.svg ../proves_radio_stick_V4.kicad_sch svg/proves_radio_stick_V4.svg` (plain python) | Reports text that overlaps text, wires, bodies, pins or frames, and frames outside the border; exit 1 on any finding |
+| S3. Netlist diff | `python3 netlist_diff.py old.net.xml new.net.xml` (plain python) | Lists component and net differences between two kicadxml netlists, ignoring net names KiCad makes up for unconnected pins |
 | 0. Footprints | `python3 make_ep_footprints.py` | EP via-field variants of the U501/U502/U508 footprints in `proves_rf.pretty` (review LS-04) |
+| 0a. Probe pads | `python3 make_tp_footprint.py` (plain python) | `proves_rf:TestPoint_RF_1.0x1.0mm_GND` for TP501-TP506: 1.0 mm signal pad and a GND pad 1.0 mm away |
 | 0b. Rules | `python3 v4_rules.py` (plain python) | RF netclass clearance 0.2 mm plus `proves_radio_stick_V4.kicad_dru`: pours keep 0.5 mm from RF copper; detector pad nets join the RF class |
 | 1. Netlist | `kicad-cli sch export netlist --format kicadxml -o v4.net.xml ../proves_radio_stick_V4.kicad_sch` | |
-| 2. Sync + place | `python3 sync_v4_pcb.py v4.net.xml` | Netlist sync with the `v4_placement.FOOTPRINT` overrides, clears the E22 region, moves the left edge to x 151.1, places from `v4_placement.PLACE` |
+| 2. Sync + place | `python3 sync_v4_pcb.py v4.net.xml` | Netlist sync, clears the E22 region, moves the left edge to x 151.1, places from `v4_placement.PLACE` |
 | 3. RF lines | `python3 rf_lines.py` | Every RF net as scripted 0.36 mm F.Cu with mitred corners, then GND via fences (groups `rf_lines`, `rf_fence`; re-runnable) |
 | 4. Pours | `python3 v4_zones.py` | Deletes the E22 keep-out and V3 outer pours; full-board F.Cu/B.Cu GND, In2 GND and a B.Cu no-track area under the PA square |
 | 5. Prep | DRC to `drc0.json`, then `python3 route_v4.py prep drc0.json` | Drops dangling V3 stubs; lays the 1.0 mm PA_VCC run (B.Cu x 194.2 / y 87.0); the `HAND` escapes and vias (LR2021 SPI/DIO fan, VPAX/VDCC caps, TCXO, QPC1022 DC pins, detector RC caps, GND/+3V3 ties); EP ties; drops fence vias that crowd them; locks all copper |

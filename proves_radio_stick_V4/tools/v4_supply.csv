@@ -1,0 +1,56 @@
+value,footprint,refs,lcsc,mpn,manufacturer,basic_or_extended,stock_seen,status,source_url,note
+2.2uF,C_0402_1005Metric,"C505,C506",C12530,CL05A225MQ5NSNC,Samsung,Basic,2048100,CONFIRMED,https://jlcpcb.com/partdetail/C12530,X5R 6.3V +-20%; LCSC https://www.lcsc.com/product-detail/C12530.html
+47pF,C_0402_1005Metric,"C507,C508,C512",C1567,0402CG470J500NT,FH,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C1567,C0G 50V +-5%
+1nF,C_0402_1005Metric,"C509,C521,C530,C534",C1523,0402B102K500NT,FH,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C1523,X7R 50V
+15pF,C_0402_1005Metric,"C513,C525",C1548,0402CG150J500NT,FH,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C1548,C0G 50V +-5%
+3.9pF,C_0402_1005Metric,C514,C76907,GJM1555C1H3R9BB01D,Murata,Extended,17100,CONFIRMED,https://www.lcsc.com/product-detail/C76907.html,C0G 50V; B code = +-0.1pF; JLC Extended https://jlcpcb.com/partdetail/C76907
+8.2pF,C_0402_1005Metric,C515,C161336,GJM1555C1H8R2BB01D,Murata,Extended,9100,CONFIRMED,https://www.lcsc.com/product-detail/C161336.html,C0G 50V; +-0.1pF (B)
+100pF,C_0402_1005Metric,"C517,C520,C524,C526,C533,C537,C539,C540,C544,C545,C547",C1546,0402CG101J500NT,FH,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C1546,C0G 50V +-5%
+22uF,C_0805_2012Metric,C529,C45783,CL21A226MAQNNNE,Samsung,Basic,225120,CONFIRMED,https://jlcpcb.com/partdetail/C45783,25V X5R (meets >=10V); LCSC https://www.lcsc.com/product-detail/C45783.html
+10nF,C_0402_1005Metric,"C531,C535",C15195,CL05B103KB5NNNC,Samsung,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C15195,X7R 50V
+2.2nF,C_0402_1005Metric,C538,C1531,0402B222K500NT,FH,Extended,395000,CONFIRMED,https://www.lcsc.com/product-detail/C1531.html,X7R 50V; no Basic 2.2nF 0402 found; JLC Extended https://jlcpcb.com/partdetail/C1531
+39pF,C_0402_1005Metric,C548,C1563,0402CG390J500NT,FH,Extended,102400,CONFIRMED,https://www.lcsc.com/product-detail/C1563.html,C0G 50V +-5%; JLC Extended https://jlcpcb.com/partdetail/C1563
+4.7pF,C_0402_1005Metric,C549,C161327,GJM1555C1H4R7BB01D,Murata,Extended,59450,CONFIRMED,https://www.lcsc.com/product-detail/C161327.html,C0G 50V +-0.1pF (B)
+2.7pF,C_0402_1005Metric,C561,C76904,GJM1555C1H2R7BB01D,Murata,Extended,8400,CONFIRMED,https://www.lcsc.com/product-detail/C76904.html,C0G 50V +-0.1pF (B)
+1.1pF,C_0402_1005Metric,C562,C778206,C0402C0G1R1B500NTB,EYANG,Extended,1080 (JLC),CONFIRMED,https://jlcpcb.com/kr/partdetail/826900-C0402C0G1R1B500NTB/C778206,C0G 50V +-0.1pF (B per MPN). Murata GJM1555C1H1R1BB01D C161308 is out of stock; GJM..1R1WB01D C88879 has only 170. LCSC page says part not found; stock is JLC-side and barely >1000
+18pF,C_0402_1005Metric,C564,C1549,0402CG180J500NT,FH,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C1549,C0G 50V +-5%
+1.2pF,C_0402_1005Metric,C565,C72135,GJM1555C1H1R2BB01D,Murata,Extended,2750,CONFIRMED,https://www.lcsc.com/product-detail/C72135.html,C0G 50V +-0.1pF (B)
+2.0pF,C_0402_1005Metric,C566,C161316,GJM1555C1H2R0BB01D,Murata,Extended,264760,CONFIRMED,https://www.lcsc.com/product-detail/C161316.html,C0G 50V +-0.1pF (B)
+1N4148WS,D_SOD-323,D501,C2128,1N4148WS,JSCJ (Changjiang),Basic,662650,CONFIRMED,https://www.lcsc.com/product-detail/C2128.html,JLC page https://jlcpcb.com/partdetail/C2128 shows Basic label
+50R@100MHz,L_0402_1005Metric,"FB501,FB502,FB503,FB504",C76887,BLM15BB470SN1D,Murata,Extended,14550,CONFIRMED,https://www.lcsc.com/product-detail/C76887.html,"47 ohm @100MHz, 300mA, 0.35 ohm DCR (closest BLM15 to 50 ohm)"
+TA0692A,Filter_SAW-6_3.8x3.8mm,FL501,,TA0692A,Tai-Saw (TST),,,CONSIGN,https://www.digikey.ca/en/products/detail/tst/TA0692A/16907087,"Not found at LCSC/JLC. DigiKey lists it (433MHz, 20MHz BW, 2.8dB IL); status/stock not shown on fetched page. No confirmed 433/436MHz 3.8x3.8 alternative with stock found quickly (JGHC B30D33922005CT C7464796 3x3 is 200kHz BW and out of stock)"
+U.FL 2.4 GHz,U.FL_Hirose_U.FL-R-SMT-1_Vertical,J501,C88373,U.FL-R-SMT-1(10),Hirose,Extended,400,CONFIRMED,https://www.lcsc.com/product-detail/C88373.html,LCSC does stock it; low stock (400)
+2.2uH,L_0603_1608Metric,L501,,LQM18PN2R2MFR(L),Murata,,10 at LCSC,CONSIGN,https://www.digikey.cn/en/products/detail/murata-electronics/LQM18PN2R2MFRL/5251335,"LCSC C337910 LQM18PN2R2MFRL has only 10 in stock. Consign DigiKey LQM18PN2R2MFRL. LCSC option: LQM18PN2R2MGHD C337911 (3155 stock, 1.05A) if the design accepts it"
+27nH,L_0402_1005Metric,L502,,LQW15AN27NJ00D,Murata,,0,CONSIGN,https://www.octopart.com/part/murata/LQW15AN27NJ00D,"LCSC C113112 out of stock (https://www.lcsc.com/product-detail/C113112.html). Consign from DigiKey. LCSC has LQW15AN27NG00D (+-2%) C98057, 8100 stock"
+10nH,L_0402_1005Metric,L503,C184029,LQW15AN10NJ00D,Murata,Extended,53960,CONFIRMED,https://www.lcsc.com/product-detail/C184029.html,
+8.2nH,L_0402_1005Metric,L504,C98066,LQW15AN8N2J00D,Murata,Extended,24560,CONFIRMED,https://www.lcsc.com/product-detail/C98066.html,
+4.7nH,L_0402_1005Metric,L505,C98064,LQW15AN4N7B00D,Murata,Extended,62790,SUBSTITUTE,https://www.lcsc.com/product-detail/C98064.html,LQW15AN4N7J00D does not exist: Murata catalog offers 4.7nH only in B/C/D (pim.murata.com JELF243A-0050). Substituted B (+-0.1nH)
+0,L_0603_1608Metric,L506,C21189,0603WAF0000T5E,UNI-ROYAL,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C21189,0 ohm jumper
+47nH,L_1008_2520Metric,L507,,1008CS-470XJLC,Coilcraft,,,CONSIGN,https://www.digikey.de/en/products/detail/coilcraft/1008CS-470XGRC/16816429,Not at LCSC. DigiKey lists 1008CS-470XGRC (+-2%) as Marketplace item; XJLC itself not seen on a DigiKey page: buy from Coilcraft direct or DigiKey
+68nH,L_0603_1608Metric,L510,C86135,LQW18AN68NG00D,Murata,Extended,52740,CONFIRMED,https://www.lcsc.com/product-detail/C86135.html,
+47nH,L_0402_1005Metric,L511,C192855,LQW15AN47NJ00D,Murata,Extended,35740,CONFIRMED,https://www.lcsc.com/product-detail/C192855.html,
+18nH,L_0402_1005Metric,L512,,LQW15AN18NJ00D,Murata,,,CONSIGN,https://www.digikey.hk/en/products/detail/murata-electronics/LQW15AN18NJ00D/584358,"Exact MPN not found at LCSC. LCSC has LQW15AN18NG00D (+-2%) C91622, 32070 stock"
+1.5nH,L_0402_1005Metric,L513,C167468,LQW15AN1N5C00D,Murata,Extended,6910,CONFIRMED,https://www.lcsc.com/product-detail/C167468.html,
+1.6nH,L_0402_1005Metric,L514,,LQW15AN1N6C00D,Murata,,0,CONSIGN,https://www.lcsc.com/product-detail/C341686.html,LCSC C341686 out of stock. Valid Murata MPN; DigiKey page not confirmed in this pass
+2.4nH,L_0402_1005Metric,L515,,LQW15AN2N4C00D,Murata,,0,CONSIGN,https://www.lcsc.com/product-detail/C167473.html,"LCSC C167473 out of stock. LCSC has LQW15AN2N4B00D (+-0.1nH) C113113, 12010 stock"
+1.1nH,L_0402_1005Metric,L516,C6287355,LQG15HS1N1B02D,Murata,Extended,2340,SUBSTITUTE,https://www.lcsc.com/product-detail/C6287355.html,"LQW15AN1N1C00D does not exist (LQW15AN series starts at 1.5nH per Murata catalog). Substituted multilayer LQG15HS 1.1nH +-0.1nH: lower Q than wirewound, RF review needed"
+0,R_0402_1005Metric,"R501,R533",C17168,0402WGF0000TCE,UNI-ROYAL,Basic,2928800,CONFIRMED,https://jlcpcb.com/partdetail/C17168,
+470,R_0402_1005Metric,"R502,R503,R504,R505,R506,R507,R508,R509",C25117,0402WGF4700TCE,UNI-ROYAL,Basic,0 at LCSC,CONFIRMED,https://jlcpcb.com/partdetail/C25117,"JLC Basic 1% thick film; LCSC page shows out of stock, so check JLC basic stock at order time"
+294,R_0402_1005Metric,"R510,R512",C852689,RT0402BRD07294RL,YAGEO,Extended,6300,CONFIRMED,https://www.lcsc.com/product-detail/C852689.html,Thin film +-0.1%. Thick-film 1% options (RALEC C159048) out of stock
+17.8,R_0402_1005Metric,R511,,,,,0,UNKNOWN,https://www.lcsc.com/product-detail/C852572.html,"No in-stock 17.8 ohm 0402 found. Exact value listed but out of stock: C852572 RT0402BRD0717R8L, C284384 ARG02FTC17R8, C4003482 RM04F17R8CT"
+240,R_0603_1608Metric,R514,C23350,0603WAF2400T5E,UNI-ROYAL,Extended,64800,CONFIRMED,https://www.lcsc.com/product-detail/C23350.html,1% thick film; JLC Extended https://jlcpcb.com/partdetail/C23350
+280,R_0603_1608Metric,R515,C22971,0603WAF2800T5E,UNI-ROYAL,Extended (not checked on JLC),12200,CONFIRMED,https://www.lcsc.com/product-detail/C22971.html,1% thick film
+61.9,R_0402_1005Metric,"R516,R518",,,,,0,UNKNOWN,https://www.lcsc.com/product-detail/C852870.html,"No in-stock 61.9 ohm 0402 found. Exact value listed but out of stock: C852870 RT0402BRD0761R9L, C4302393 RM04F61R9CT, C2484908 RNCP0402FTD61R9"
+249,R_0402_1005Metric,R517,C25096,0402WGF2490TCE,UNI-ROYAL,Extended,61100,CONFIRMED,https://www.lcsc.com/product-detail/C25096.html,1% thick film
+47,R_0402_1005Metric,"R519,R524",C25118,0402WGF470JTCE,UNI-ROYAL,Extended,1385800,CONFIRMED,https://www.lcsc.com/product-detail/C25118.html,1% thick film; JLC Extended https://jlcpcb.com/partdetail/C25118
+96.3,R_0402_1005Metric,"R521,R523,R534,R536",C270571,0402WGF953JTCE,UNI-ROYAL,Extended,7300,SUBSTITUTE,https://www.lcsc.com/product-detail/C270571.html,96.3 is not an E96/E192 value; substituted nearest E96 95.3 ohm 1%
+71.5,R_0402_1005Metric,"R522,R535",,,,,0,UNKNOWN,https://www.lcsc.com/product-detail/C852907.html,"No in-stock 71.5 ohm 0402 found. Exact value listed but out of stock: C852907 RT0402BRD0771R5L, C321604 RC-02W71R5FT"
+1M,R_0402_1005Metric,"R539,R544",C26083,0402WGF1004TCE,UNI-ROYAL,Basic,1182700,CONFIRMED,https://jlcpcb.com/partdetail/C26083,
+180k,R_0402_1005Metric,R542,C25760,0402WGF1803TCE,UNI-ROYAL,Extended,76100,CONFIRMED,https://www.lcsc.com/product-detail/C25760.html,JLC Extended https://jlcpcb.com/partdetail/C25760
+10k NTC,R_0402_1005Metric,RT501,C77131,NCP15XH103F03RC,Murata,Extended,292500,CONFIRMED,https://www.lcsc.com/product-detail/C77131.html,
+RF probe,TestPoint_Pad_1.0x1.0mm,"TP501,TP502,TP503,TP504,TP505,TP506,TP507,TP508",,,,,,NONE,,"Copper pad only, no part"
+LR2021IMLTRT,QFN-32-1EP_5x5mm,U501,,LR2021IMLTRT,Semtech,,,CONSIGN,https://www.digikey.ca/en/products/detail/semtech-corporation/LR2021IMLTRT/28324813,Not at LCSC (only LR1121 C7498014). DigiKey lists it as New at DigiKey
+TQP7M9106,QFN-24-1EP_4x4mm,U502,,TQP7M9106,Qorvo,,,CONSIGN,https://www.qorvo.com/products/p/TQP7M9106,"Not at LCSC (only TQP7M9102/9103/9104). Source via Qorvo distributors (RFMW, DigiKey, Mouser)"
+QPC1022,Qorvo_QPC1022_LGA-9_1.1x1.5mm,U507,C22405219,QPC1022TR7,Qorvo,Extended,18,CONFIRMED,https://www.lcsc.com/product-detail/C22405219.html,"Only 18 in stock: order early, or consign from DigiKey 24611213"
+74LVC1G11,SOT-363_SC-70-6,U509,C529281,SN74LVC1G11DCKR,TI,Extended,5905,CONFIRMED,https://www.lcsc.com/product-detail/C529281.html,
+74LVC1G08,SOT-353_SC-70-5,U511,C7832,SN74LVC1G08DCKR,TI,Extended,277410,CONFIRMED,https://www.lcsc.com/product-detail/C7832.html,

@@ -9832,7 +9832,6 @@
 	(global_label "RF1_RST"
 		(shape bidirectional)
 		(at 223.52 138.43 180)
-		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9841,7 +9840,7 @@
 		)
 		(uuid "7aceb016-5bb9-452a-8b33-0d55f630a461")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 211.4407 138.43 0)
+			(at 223.52 140.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10179,7 +10178,7 @@
 		(dnp no)
 		(uuid "08ce376b-1af1-4ded-bf76-a18e9500743d")
 		(property "Reference" "SW2"
-			(at 321.31 205.74 90)
+			(at 322.58 205.74 90)
 			(effects
 				(font
 					(size 1.27 1.0795)
@@ -10188,7 +10187,7 @@
 			)
 		)
 		(property "Value" "KMR2"
-			(at 321.31 208.28 90)
+			(at 322.58 208.28 90)
 			(effects
 				(font
 					(size 1.27 1.0795)
@@ -12325,21 +12324,19 @@
 		(dnp no)
 		(uuid "c3c42601-5c94-4a33-ba2b-4da7feb215e7")
 		(property "Reference" "R27"
-			(at 68.58 45.72 0)
+			(at 70.485 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "5.1k"
-			(at 73.66 45.72 0)
+			(at 76.2 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
@@ -13267,7 +13264,7 @@
 		(dnp no)
 		(uuid "7a1e4c02-5b3d-4f8e-9a61-2c0d8e5f1a03")
 		(property "Reference" "FB1"
-			(at 250.19 30.48 90)
+			(at 254 26.035 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13275,7 +13272,7 @@
 			)
 		)
 		(property "Value" "BLM21PG600SN1D"
-			(at 254 35.56 90)
+			(at 254 28.575 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14455,6 +14452,7 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14532,6 +14530,7 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14598,6 +14597,7 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14670,6 +14670,7 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14816,7 +14817,7 @@
 		(dnp no)
 		(uuid "7a1e4c02-5b3d-4f8e-9a61-2c0d8e5f1a11")
 		(property "Reference" "C80"
-			(at 264.16 38.1 0)
+			(at 263 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14825,7 +14826,7 @@
 			)
 		)
 		(property "Value" "1uF"
-			(at 264.16 40.64 0)
+			(at 263 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14894,7 +14895,7 @@
 		(dnp no)
 		(uuid "7a1e4c02-5b3d-4f8e-9a61-2c0d8e5f1a10")
 		(property "Reference" "C79"
-			(at 270.51 38.1 0)
+			(at 270.8 42.545 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14903,7 +14904,7 @@
 			)
 		)
 		(property "Value" "1nF"
-			(at 270.51 40.64 0)
+			(at 270.8 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19886,12 +19887,12 @@
 		(uuid "6582c7b7-6877-4bf7-8f32-a21b5bd40e6d")
 	)
 	(label "VCAP"
-		(at 69.85 129.54 90)
+		(at 69.85 129.54 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "1515230a-9b35-44a5-9f5b-6de5b5871656")
 	)
@@ -20034,7 +20035,7 @@
 	)
 	(global_label "~{RESET}"
 		(shape bidirectional)
-		(at 80.01 129.54 90)
+		(at 80.01 129.54 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -23498,9 +23499,9 @@
 		)
 		(uuid "151e4613-ec79-4731-8da5-d3ebf8c0daea")
 	)
-	(text "R12 holds TX_EN low (PA off) until firmware drives it.\nR14/R15 BUSY/IRQ pull-ups stay DNP. L2 120 nH = ESD/DC shunt at J2."
+	(text "R12 holds TX_EN low (PA off) until firmware drives it.\nR14/R15 BUSY/IRQ pull-ups stay DNP.\nL2 120 nH = ESD/DC shunt at J2."
 		(exclude_from_sim no)
-		(at 256.54 191.77 0)
+		(at 200.66 207.01 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -23679,7 +23680,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "59fe286b-10fa-4bdf-af7b-98e1dc9cdf4c")
+		(uuid "993c075c-1615-5f11-a366-8c7f55b68dbc")
 	)
 	(global_label "RF_FWD_DET"
 		(shape bidirectional)
@@ -23691,7 +23692,7 @@
 			)
 			(justify right)
 		)
-		(uuid "5a5b80fa-7190-4215-a07a-0647559c0c34")
+		(uuid "44bfb852-deb4-588d-90ae-2adbdcb9b674")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 226.06 0)
 			(effects
@@ -23711,7 +23712,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5a001bff-ece6-4bf3-9ee7-b1f2b383b6b1")
+		(uuid "54ba3579-c324-5002-ab65-21afa73fc734")
 	)
 	(global_label "RF_REF_DET"
 		(shape bidirectional)
@@ -23723,7 +23724,7 @@
 			)
 			(justify right)
 		)
-		(uuid "cad39afc-4d76-4187-82cf-7e58e7e1b2a7")
+		(uuid "8561a1ea-8e14-5f84-9904-291aae94f997")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 228.6 0)
 			(effects
@@ -23743,7 +23744,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "95f1b302-1469-472a-8911-46c4dcccb9ac")
+		(uuid "e1560df0-2810-59b4-8de9-ed35936044ff")
 	)
 	(global_label "RF_TOT_OK"
 		(shape bidirectional)
@@ -23755,7 +23756,7 @@
 			)
 			(justify right)
 		)
-		(uuid "43128953-af8c-46bb-9dd9-c5139b74e97e")
+		(uuid "a7f65e35-3a29-5213-bcd3-a77d924d9811")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 231.14 0)
 			(effects
@@ -23775,7 +23776,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8fa025ec-5450-46ba-87ba-463b89aaa062")
+		(uuid "adf7446f-6e1d-52d2-bea4-8656e4fb5c3d")
 	)
 	(global_label "PA_TEMP"
 		(shape bidirectional)
@@ -23787,7 +23788,7 @@
 			)
 			(justify left)
 		)
-		(uuid "ae098956-feae-47f2-88fb-4dfa4797e670")
+		(uuid "e9d6fa0f-3c6e-5559-b7bc-140fc1161168")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 166.37 139.7 0)
 			(effects
@@ -23799,8 +23800,8 @@
 		)
 	)
 	(sheet
-		(at 200.66 115.57)
-		(size 50.8 25.4)
+		(at 200.66 167.64)
+		(size 50.8 20.32)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -23815,7 +23816,7 @@
 		)
 		(uuid "c6a3bad7-71bf-4333-8673-fcee75588ad2")
 		(property "Sheetname" "RF"
-			(at 200.66 114.8584 0)
+			(at 200.66 166.9284 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -23824,7 +23825,7 @@
 			)
 		)
 		(property "Sheetfile" "rf.kicad_sch"
-			(at 200.66 141.5546 0)
+			(at 200.66 188.6746 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -23840,16 +23841,16 @@
 			)
 		)
 	)
-	(text "LR2021 + discrete 30 dBm front end on sheet 2 (RF).\nGlobal labels in: SPI1_*, SPI1_CS0, RF1_RST, RF1_IO0 (BUSY), RF1_IO1 (IRQ),\nRF1_IO2, RF1_TX_EN, RF_VCC, +3V3. Out: RF_ANT (to J2), RF_FWD_DET (PD11),\nRF_REF_DET (PD12), RF_TOT_OK (PD13), PA_TEMP (PA3, was RF1_RX_EN: the LR2021 now switches the LNA)."
+	(text "RF sheet (sheet 2): LR2021 + discrete 30 dBm front end.\nGlobal labels in: SPI1_*, RF1_RST, RF1_IO0 (BUSY), RF1_IO1 (IRQ), RF1_IO2,\nRF1_TX_EN, RF_VCC, +3V3. Out: RF_ANT (to J2), RF_FWD_DET (PD11),\nRF_REF_DET (PD12), RF_TOT_OK (PD13), PA_TEMP (PA3, was RF1_RX_EN:\nthe LR2021 now switches the LNA)."
 		(exclude_from_sim no)
-		(at 200.66 146.05 0)
+		(at 200.66 193.04 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "cfced451-6a55-481c-8256-c63c7b6ccc12")
+		(uuid "9b13d66b-ddf1-54fa-bab4-2600a22d26f9")
 	)
 	(sheet_instances
 		(path "/"

@@ -11,14 +11,6 @@ ANT up x 168 -> LPF along y 88.61 -> J2. RX: U507 -> column x 162.3 (SAW, LNA)
 reads the same anchors from here.
 """
 
-# Footprints that differ from the schematic field: EP via fields of LS-04
-# (make_ep_footprints.py). The schematic should be updated to match.
-FOOTPRINT = {
-    'U501': 'proves_rf:QFN-32-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_Vias5x5_0.2',
-    'U502': 'proves_rf:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_Vias3x3_0.3',
-    'U508': 'proves_rf:Qorvo_DFN-8-1EP_2x2mm_P0.5mm_Vias2_0.2',
-}
-
 TX_Y = 94.5        # TX row
 FOLD_Y = 88.3      # top of the TX-match fold
 LPF_Y = 88.61      # J2 centre pin height

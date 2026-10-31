@@ -60,9 +60,10 @@ PARTS = {
 
 
 def _pin(num, name, typ, x, y, ang, hide_num=False):
+    """hide_num: a pin stacked under an earlier one keeps its number and name off the drawing."""
+    eff = ['effects', ['font', ['size', '1.016', '1.016']]] + ([['hide', 'yes']] if hide_num else [])
     return ['pin', typ, 'line', ['at', '%g' % x, '%g' % y, str(ang)], ['length', '%g' % PLEN],
-            ['name', q(name), ['effects', ['font', ['size', '1.016', '1.016']]]],
-            ['number', q(num), ['effects', ['font', ['size', '1.016', '1.016']]]]]
+            ['name', q(name), eff], ['number', q(num), eff]]
 
 
 def symbol(name):
@@ -72,7 +73,10 @@ def symbol(name):
     def nslots(side):
         return len({p[1] if p[1] in ('GND', 'NC') else p[0] for p in sides[side]})
     cols = max(nslots('T'), nslots('B'), 2)
-    w = max((cols + 1) * PITCH * 2, 15.24)
+    # Wide enough that top/bottom pin names (drawn vertically) clear the side pin names.
+    side_name = max([len(p[1]) for p in sides['L'] + sides['R']] + [0]) * 1.016 + 1.27
+    step_tb = 2 * PITCH
+    w = max((cols + 1) * PITCH * 2, 15.24, (cols - 1) * step_tb + 2 * (side_name + PITCH))
     h = (rows + 1) * PITCH
     hw, hh = round(w / 2 / 1.27) * 1.27, round(h / 2 / 1.27) * 1.27
     body = ['rectangle', ['start', '%g' % -hw, '%g' % hh], ['end', '%g' % hw, '%g' % -hh],
@@ -88,17 +92,24 @@ def symbol(name):
             key = nm if nm in ('GND', 'NC') else n
             if key not in slots:
                 slots.append(key)
-        step = 2 * PITCH if 2 * PITCH * len(slots) < 2 * hw else PITCH
+        step = 2 * PITCH
+        x0 = -step * (len(slots) - 1) / 2
+        x0 = round(x0 / PITCH) * PITCH
         y = hh + PLEN if side == 'T' else -hh - PLEN
+        drawn = set()
         for n, nm, _, ty in sides[side]:
             i = slots.index(nm if nm in ('GND', 'NC') else n)
-            out.append(_pin(n, nm, ty, round(-hw + step * (i + 1), 2), y, ang))
+            out.append(_pin(n, nm, ty, round(x0 + step * i, 2), y, ang, hide_num=i in drawn))
+            drawn.add(i)
     def prop(k, v, y, hide=False):
         e = ['effects', ['font', ['size', '1.27', '1.27']]]
         if hide:
             e.append(['hide', 'yes'])
         return ['property', q(k), q(v), ['at', '0', '%g' % y, '0'], e]
-    return ['symbol', q(name), ['exclude_from_sim', 'no'], ['in_bom', 'yes'], ['on_board', 'yes'],
+    # KiCad draws every number of a stacked pin on top of the others; such symbols show names only.
+    stacked = any(len([p for p in sides[sd] if p[1] == nm]) > 1 for sd in 'TB' for nm in ('GND', 'NC'))
+    hide = [['pin_numbers', ['hide', 'yes']]] if stacked else []
+    return ['symbol', q(name)] + hide + [['exclude_from_sim', 'no'], ['in_bom', 'yes'], ['on_board', 'yes'],
             prop('Reference', 'U', hh + 4), prop('Value', value, -hh - 4),
             prop('Footprint', '', 0, True), prop('Datasheet', ds or '~', 0, True),
             ['symbol', q(name + '_0_1'), body], ['symbol', q(name + '_1_1')] + out]

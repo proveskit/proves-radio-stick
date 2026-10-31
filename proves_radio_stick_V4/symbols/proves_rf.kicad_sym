@@ -42,8 +42,8 @@
 		)
 		(symbol "LR2021_0_1"
 			(rectangle
-				(start -22.86 17.78)
-				(end 22.86 -17.78)
+				(start -29.21 17.78)
+				(end 29.21 -17.78)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -55,7 +55,7 @@
 		)
 		(symbol "LR2021_1_1"
 			(pin input line
-				(at -25.4 15.24 0)
+				(at -31.75 15.24 0)
 				(length 2.54)
 				(name "NSS"
 					(effects
@@ -73,7 +73,7 @@
 				)
 			)
 			(pin input line
-				(at -25.4 12.7 0)
+				(at -31.75 12.7 0)
 				(length 2.54)
 				(name "SCK"
 					(effects
@@ -91,7 +91,7 @@
 				)
 			)
 			(pin input line
-				(at -25.4 10.16 0)
+				(at -31.75 10.16 0)
 				(length 2.54)
 				(name "MOSI"
 					(effects
@@ -109,7 +109,7 @@
 				)
 			)
 			(pin output line
-				(at -25.4 7.62 0)
+				(at -31.75 7.62 0)
 				(length 2.54)
 				(name "MISO"
 					(effects
@@ -127,7 +127,7 @@
 				)
 			)
 			(pin input line
-				(at -25.4 5.08 0)
+				(at -31.75 5.08 0)
 				(length 2.54)
 				(name "NRESET"
 					(effects
@@ -145,7 +145,7 @@
 				)
 			)
 			(pin output line
-				(at -25.4 2.54 0)
+				(at -31.75 2.54 0)
 				(length 2.54)
 				(name "BUSY"
 					(effects
@@ -163,7 +163,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 0 0)
+				(at -31.75 0 0)
 				(length 2.54)
 				(name "DIO5"
 					(effects
@@ -181,7 +181,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 -2.54 0)
+				(at -31.75 -2.54 0)
 				(length 2.54)
 				(name "DIO6"
 					(effects
@@ -199,7 +199,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 -5.08 0)
+				(at -31.75 -5.08 0)
 				(length 2.54)
 				(name "DIO7"
 					(effects
@@ -217,7 +217,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 -7.62 0)
+				(at -31.75 -7.62 0)
 				(length 2.54)
 				(name "DIO8"
 					(effects
@@ -235,7 +235,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 -10.16 0)
+				(at -31.75 -10.16 0)
 				(length 2.54)
 				(name "DIO9"
 					(effects
@@ -253,7 +253,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 -12.7 0)
+				(at -31.75 -12.7 0)
 				(length 2.54)
 				(name "DIO10"
 					(effects
@@ -271,7 +271,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -25.4 -15.24 0)
+				(at -31.75 -15.24 0)
 				(length 2.54)
 				(name "DIO11"
 					(effects
@@ -289,7 +289,7 @@
 				)
 			)
 			(pin output line
-				(at 25.4 15.24 180)
+				(at 31.75 15.24 180)
 				(length 2.54)
 				(name "RFO_LF1"
 					(effects
@@ -307,7 +307,7 @@
 				)
 			)
 			(pin passive line
-				(at 25.4 12.7 180)
+				(at 31.75 12.7 180)
 				(length 2.54)
 				(name "RFO_LF2"
 					(effects
@@ -325,7 +325,7 @@
 				)
 			)
 			(pin input line
-				(at 25.4 10.16 180)
+				(at 31.75 10.16 180)
 				(length 2.54)
 				(name "RFI_LF"
 					(effects
@@ -343,7 +343,7 @@
 				)
 			)
 			(pin output line
-				(at 25.4 7.62 180)
+				(at 31.75 7.62 180)
 				(length 2.54)
 				(name "RFO_HF"
 					(effects
@@ -361,7 +361,7 @@
 				)
 			)
 			(pin input line
-				(at 25.4 5.08 180)
+				(at 31.75 5.08 180)
 				(length 2.54)
 				(name "RFI_HF"
 					(effects
@@ -379,7 +379,7 @@
 				)
 			)
 			(pin input line
-				(at 25.4 2.54 180)
+				(at 31.75 2.54 180)
 				(length 2.54)
 				(name "XTA"
 					(effects
@@ -397,7 +397,7 @@
 				)
 			)
 			(pin passive line
-				(at 25.4 0 180)
+				(at 31.75 0 180)
 				(length 2.54)
 				(name "XTB"
 					(effects
@@ -415,7 +415,7 @@
 				)
 			)
 			(pin power_out line
-				(at 25.4 -2.54 180)
+				(at 31.75 -2.54 180)
 				(length 2.54)
 				(name "VTCXO"
 					(effects
@@ -433,7 +433,7 @@
 				)
 			)
 			(pin input line
-				(at 25.4 -5.08 180)
+				(at 31.75 -5.08 180)
 				(length 2.54)
 				(name "NTC"
 					(effects
@@ -595,7 +595,7 @@
 				)
 			)
 			(pin power_in line
-				(at -17.78 -20.32 90)
+				(at -5.08 -20.32 90)
 				(length 2.54)
 				(name "GND_DCC"
 					(effects
@@ -613,7 +613,7 @@
 				)
 			)
 			(pin power_in line
-				(at -12.7 -20.32 90)
+				(at 0 -20.32 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -631,7 +631,7 @@
 				)
 			)
 			(pin power_in line
-				(at -7.62 -20.32 90)
+				(at 5.08 -20.32 90)
 				(length 2.54)
 				(name "EP"
 					(effects
@@ -651,6 +651,9 @@
 		)
 	)
 	(symbol "TQP7M9106"
+		(pin_numbers
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -690,8 +693,8 @@
 		)
 		(symbol "TQP7M9106_0_1"
 			(rectangle
-				(start -7.62 5.08)
-				(end 7.62 -5.08)
+				(start -15.24 5.08)
+				(end 15.24 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -703,7 +706,7 @@
 		)
 		(symbol "TQP7M9106_1_1"
 			(pin input line
-				(at -10.16 2.54 0)
+				(at -17.78 2.54 0)
 				(length 2.54)
 				(name "RFIN"
 					(effects
@@ -721,7 +724,7 @@
 				)
 			)
 			(pin passive line
-				(at -10.16 0 0)
+				(at -17.78 0 0)
 				(length 2.54)
 				(name "RFIN"
 					(effects
@@ -739,7 +742,7 @@
 				)
 			)
 			(pin output line
-				(at 10.16 2.54 180)
+				(at 17.78 2.54 180)
 				(length 2.54)
 				(name "RFOUT/VCC"
 					(effects
@@ -757,7 +760,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
+				(at 17.78 0 180)
 				(length 2.54)
 				(name "RFOUT/VCC"
 					(effects
@@ -775,7 +778,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -2.54 180)
+				(at 17.78 -2.54 180)
 				(length 2.54)
 				(name "RFOUT/VCC"
 					(effects
@@ -854,6 +857,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "3"
@@ -861,6 +865,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -872,6 +877,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "6"
@@ -879,6 +885,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -890,6 +897,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "7"
@@ -897,6 +905,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -908,6 +917,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "8"
@@ -915,6 +925,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -926,6 +937,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "9"
@@ -933,6 +945,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -944,6 +957,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "10"
@@ -951,6 +965,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -962,6 +977,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "11"
@@ -969,6 +985,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -980,6 +997,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "12"
@@ -987,6 +1005,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -998,6 +1017,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "13"
@@ -1005,6 +1025,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1016,6 +1037,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "17"
@@ -1023,6 +1045,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1034,6 +1057,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "19"
@@ -1041,6 +1065,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1052,6 +1077,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "20"
@@ -1059,6 +1085,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1070,6 +1097,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "21"
@@ -1077,6 +1105,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1088,6 +1117,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "22"
@@ -1095,6 +1125,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1106,6 +1137,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "23"
@@ -1113,6 +1145,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1124,6 +1157,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "24"
@@ -1131,6 +1165,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -1155,6 +1190,9 @@
 		)
 	)
 	(symbol "QPC1022"
+		(pin_numbers
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1194,8 +1232,8 @@
 		)
 		(symbol "QPC1022_0_1"
 			(rectangle
-				(start -7.62 6.35)
-				(end 7.62 -6.35)
+				(start -10.16 6.35)
+				(end 10.16 -6.35)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1207,7 +1245,7 @@
 		)
 		(symbol "QPC1022_1_1"
 			(pin passive line
-				(at -10.16 3.81 0)
+				(at -12.7 3.81 0)
 				(length 2.54)
 				(name "RF1"
 					(effects
@@ -1225,7 +1263,7 @@
 				)
 			)
 			(pin passive line
-				(at -10.16 1.27 0)
+				(at -12.7 1.27 0)
 				(length 2.54)
 				(name "RF2"
 					(effects
@@ -1243,7 +1281,7 @@
 				)
 			)
 			(pin input line
-				(at -10.16 -1.27 0)
+				(at -12.7 -1.27 0)
 				(length 2.54)
 				(name "CTRL"
 					(effects
@@ -1261,7 +1299,7 @@
 				)
 			)
 			(pin input line
-				(at -10.16 -3.81 0)
+				(at -12.7 -3.81 0)
 				(length 2.54)
 				(name "EN"
 					(effects
@@ -1279,7 +1317,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 3.81 180)
+				(at 12.7 3.81 180)
 				(length 2.54)
 				(name "ANT"
 					(effects
@@ -1297,7 +1335,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 8.89 270)
+				(at 0 8.89 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
@@ -1315,7 +1353,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 -8.89 90)
+				(at 0 -8.89 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -1333,13 +1371,14 @@
 				)
 			)
 			(pin passive line
-				(at -2.54 -8.89 90)
+				(at 0 -8.89 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "3"
@@ -1347,17 +1386,19 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin passive line
-				(at -2.54 -8.89 90)
+				(at 0 -8.89 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "9"
@@ -1365,12 +1406,16 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 		)
 	)
 	(symbol "BDCN-20-13+"
+		(pin_numbers
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1410,8 +1455,8 @@
 		)
 		(symbol "BDCN-20-13+_0_1"
 			(rectangle
-				(start -7.62 3.81)
-				(end 7.62 -3.81)
+				(start -8.89 3.81)
+				(end 8.89 -3.81)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1423,7 +1468,7 @@
 		)
 		(symbol "BDCN-20-13+_1_1"
 			(pin passive line
-				(at -10.16 1.27 0)
+				(at -11.43 1.27 0)
 				(length 2.54)
 				(name "IN"
 					(effects
@@ -1441,7 +1486,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 1.27 180)
+				(at 11.43 1.27 180)
 				(length 2.54)
 				(name "OUT"
 					(effects
@@ -1495,7 +1540,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -1513,13 +1558,14 @@
 				)
 			)
 			(pin passive line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "5"
@@ -1527,12 +1573,16 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 		)
 	)
 	(symbol "LT5534"
+		(pin_numbers
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1572,8 +1622,8 @@
 		)
 		(symbol "LT5534_0_1"
 			(rectangle
-				(start -7.62 3.81)
-				(end 7.62 -3.81)
+				(start -10.16 3.81)
+				(end 10.16 -3.81)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1585,7 +1635,7 @@
 		)
 		(symbol "LT5534_1_1"
 			(pin input line
-				(at -10.16 1.27 0)
+				(at -12.7 1.27 0)
 				(length 2.54)
 				(name "RF"
 					(effects
@@ -1603,7 +1653,7 @@
 				)
 			)
 			(pin input line
-				(at -10.16 -1.27 0)
+				(at -12.7 -1.27 0)
 				(length 2.54)
 				(name "EN"
 					(effects
@@ -1621,7 +1671,7 @@
 				)
 			)
 			(pin output line
-				(at 10.16 1.27 180)
+				(at 12.7 1.27 180)
 				(length 2.54)
 				(name "VOUT"
 					(effects
@@ -1639,7 +1689,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -1657,7 +1707,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -1675,13 +1725,14 @@
 				)
 			)
 			(pin passive line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "5"
@@ -1689,12 +1740,16 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 		)
 	)
 	(symbol "TQP3M9036"
+		(pin_numbers
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1734,8 +1789,8 @@
 		)
 		(symbol "TQP3M9036_0_1"
 			(rectangle
-				(start -7.62 3.81)
-				(end 7.62 -3.81)
+				(start -15.24 3.81)
+				(end 15.24 -3.81)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1747,7 +1802,7 @@
 		)
 		(symbol "TQP3M9036_1_1"
 			(pin input line
-				(at -10.16 1.27 0)
+				(at -17.78 1.27 0)
 				(length 2.54)
 				(name "RFIN"
 					(effects
@@ -1765,7 +1820,7 @@
 				)
 			)
 			(pin input line
-				(at -10.16 -1.27 0)
+				(at -17.78 -1.27 0)
 				(length 2.54)
 				(name "SD"
 					(effects
@@ -1783,7 +1838,7 @@
 				)
 			)
 			(pin output line
-				(at 10.16 1.27 180)
+				(at 17.78 1.27 180)
 				(length 2.54)
 				(name "RFOUT/VDD"
 					(effects
@@ -1801,7 +1856,7 @@
 				)
 			)
 			(pin no_connect line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "NC"
 					(effects
@@ -1819,13 +1874,14 @@
 				)
 			)
 			(pin no_connect line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "NC"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "3"
@@ -1833,17 +1889,19 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin no_connect line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "NC"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "4"
@@ -1851,17 +1909,19 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin no_connect line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "NC"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "5"
@@ -1869,17 +1929,19 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin no_connect line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "NC"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "8"
@@ -1887,11 +1949,12 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin power_in line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "EP"
 					(effects
@@ -1911,6 +1974,9 @@
 		)
 	)
 	(symbol "TA0692A"
+		(pin_numbers
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1950,8 +2016,8 @@
 		)
 		(symbol "TA0692A_0_1"
 			(rectangle
-				(start -7.62 3.81)
-				(end 7.62 -3.81)
+				(start -8.89 3.81)
+				(end 8.89 -3.81)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1963,7 +2029,7 @@
 		)
 		(symbol "TA0692A_1_1"
 			(pin passive line
-				(at -10.16 1.27 0)
+				(at -11.43 1.27 0)
 				(length 2.54)
 				(name "IN"
 					(effects
@@ -1981,7 +2047,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 1.27 180)
+				(at 11.43 1.27 180)
 				(length 2.54)
 				(name "OUT"
 					(effects
@@ -1999,7 +2065,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -2017,13 +2083,14 @@
 				)
 			)
 			(pin passive line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "3"
@@ -2031,17 +2098,19 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin passive line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "4"
@@ -2049,17 +2118,19 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
 			(pin passive line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 				(number "6"
@@ -2067,6 +2138,7 @@
 						(font
 							(size 1.016 1.016)
 						)
+						(hide yes)
 					)
 				)
 			)
@@ -2112,8 +2184,8 @@
 		)
 		(symbol "TCXO_2016_0_1"
 			(rectangle
-				(start -7.62 3.81)
-				(end 7.62 -3.81)
+				(start -8.89 3.81)
+				(end 8.89 -3.81)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2125,7 +2197,7 @@
 		)
 		(symbol "TCXO_2016_1_1"
 			(pin no_connect line
-				(at -10.16 1.27 0)
+				(at -11.43 1.27 0)
 				(length 2.54)
 				(name "NC"
 					(effects
@@ -2143,7 +2215,7 @@
 				)
 			)
 			(pin output line
-				(at 10.16 1.27 180)
+				(at 11.43 1.27 180)
 				(length 2.54)
 				(name "OUT"
 					(effects
@@ -2161,7 +2233,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 6.35 270)
+				(at 0 6.35 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -2179,7 +2251,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 -6.35 90)
+				(at 0 -6.35 90)
 				(length 2.54)
 				(name "GND"
 					(effects
