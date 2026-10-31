@@ -66,7 +66,7 @@ for name in v4_symbols.PARTS:
     rf_libsyms.append(s)
 for libfile, name in [('Device', 'R'), ('Device', 'C'), ('Device', 'L'), ('Device', 'FerriteBead'),
                       ('Device', 'D'), ('Device', 'Thermistor_NTC'), ('74xGxx', '74LVC1G11'), ('74xGxx', '74LVC1G08'), ('Comparator', 'LMV331'),
-                      ('Connector', 'TestPoint'), ('power', 'GND'), ('power', '+3V3'), ('power', 'PWR_FLAG')]:
+                      ('Connector', 'TestPoint'), ('Connector', 'Conn_Coaxial'), ('power', 'GND'), ('power', '+3V3'), ('power', 'PWR_FLAG')]:
     rf_libsyms.append(lib_symbol_from(libfile, name))
 rf_libsyms.append([e for e in libsyms if isinstance(e, list) and e[0] == 'symbol'
                    and unq(e[1]) == 'easyeda2kicad:TPS22918DBV'][0])
@@ -237,7 +237,7 @@ def build_rf(sheet_path):
            nets={'24': 'L:LR_NSS', '23': 'L:LR_SCK', '22': 'L:LR_MOSI', '21': 'L:LR_MISO',
                  '20': 'L:LR_NRESET', '25': 'L:LR_BUSY', '19': 'L:LR_DIO5', '18': 'L:LR_DIO6',
                  '11': 'L:LNA_SD', '10': 'L:RF_LR_TX', '9': 'NC', '8': 'NC', '7': 'NC',
-                 '28': 'L:LR_RFO', '27': 'L:LR_RFO', '29': 'L:LR_RFI', '32': 'NC', '31': 'NC',
+                 '28': 'L:LR_RFO', '27': 'L:LR_RFO', '29': 'L:LR_RFI', '32': 'L:LR_RFO_HF', '31': 'L:LR_RFI_HF',
                  '4': 'L:LR_XTA', '5': 'NC', '6': 'L:LR_VTCXO', '3': 'NC',
                  '17': 'L:LR_VBAT', '1': 'L:LR_VR_PA', '2': 'L:LR_VPAX', '13': 'L:LR_VPAX1',
                  '26': 'L:LR_VDCC', '12': 'L:LR_VDCC1', '16': 'L:LR_LXA', '14': 'L:LR_LXB',
@@ -273,7 +273,7 @@ def build_rf(sheet_path):
            'DIO5 = IRQ (RF1_IO1, PB8). DIO6 = RF1_IO2 (PC5). DIO7 = LNA shutdown, DIO8 = RF_LR_TX:\n'
            'both set as RF_SWITCH outputs (SetDioRfSwitchConfig): DIO7 low only in rx_lf,\n'
            'DIO8 high only in tx_lf. DIO7-11 are high-Z at POR, so R532 holds the LNA off and\n'
-           'R537 holds RF_LR_TX low until firmware configures them. HF port (RFI_HF/RFO_HF) unused in rev 1.',
+           'R537 holds RF_LR_TX low until firmware configures them. HF port (2.4 GHz): block 9.',
            12.7 + 2.54, 92.71)
 
     # 2 TCXO ----------------------------------------------------------------------
@@ -491,6 +491,29 @@ def build_rf(sheet_path):
     C('C553', '100nF', 55.88, 167.64, 'P:+3V3')
     TP('TP508', 76.2, 180.34, 'L:PA_EN')
     C('C552', '100nF', 139.7, 157.48, 'P:+3V3')
+    # 9 2.4 GHz port ------------------------------------------------------------------
+    S.frame(9, '2.4 GHz PORT (EXPERIMENTAL, +12 dBm, NO FRONT END) J501', 416.56, 12.7, 589.28, 88.9)
+    L('L512', '18nH', 426.72, 27.94, 'L:LR_VR_PA', 'L:LR_RFO_HF', mpn='LQW15AN18NJ00D')
+    chain_series('L', 'L513', '1.5nH', 436.88, 38.1, 'L:LR_RFO_HF', 'L:HF1', mpn='LQW15AN1N5C00D')
+    chain_series('C', 'C560', '6.8pF', 449.58, 38.1, 'L:HF1', 'L:HF2')
+    shunt('C', 'C561', '2.7pF', 459.74, 45.72, 'L:HF2')
+    chain_series('C', 'C562', '1.1pF', 472.44, 33.02, 'L:HF2', 'L:HF3')
+    chain_series('L', 'L514', '1.6nH', 472.44, 43.18, 'L:HF2', 'L:HF3', mpn='LQW15AN1N6C00D')
+    chain_series('L', 'L515', '2.4nH', 436.88, 60.96, 'L:LR_RFI_HF', 'L:HF4', mpn='LQW15AN2N4C00D')
+    shunt('C', 'C563', 'DNP', 449.58, 68.58, 'L:HF4', dnp=True)
+    chain_series('C', 'C564', '18pF', 462.28, 60.96, 'L:HF4', 'L:HF3')
+    shunt('C', 'C565', '1.2pF', 485.14, 45.72, 'L:HF3')
+    chain_series('L', 'L516', '1.1nH', 497.84, 38.1, 'L:HF3', 'L:RF_ANT_HF', mpn='LQW15AN1N1C00D')
+    shunt('C', 'C566', '2.0pF', 510.54, 45.72, 'L:RF_ANT_HF')
+    shunt('L', 'L517', 'DNP', 520.7, 45.72, 'L:RF_ANT_HF', dnp=True)
+    S.part('Connector:Conn_Coaxial', 'J501', 'U.FL 2.4 GHz', 535.94, 38.1, 0,
+           nets={'1': 'L:RF_ANT_HF', '2': 'P:GND'}, fp='Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical',
+           mpn='U.FL-R-SMT-1(10)')
+    S.text('Semtech e788v01a EVK 2.4 GHz network, values unchanged (EVK refs in brackets): VR_PA choke L512 [L7],\n'
+           'RFO_HF L513 [L8] - C560 [C13] - C561 shunt [C14] - L514||C562 [L9||C15]; RFI_HF L515 [L6] - C563 DNP [C11]\n'
+           '- C564 [C12]; common node C565 [C19] - L516 [L10] - C566 [C20], L517 DNP [L15]. Switchless direct tie:\n'
+           'TX and RX share J501. +12 dBm max, no PA, LNA or filter; 2390-2450 MHz is amateur, 2.4-2.4835 GHz ISM.\n'
+           'Leave J501 empty and the HF path idle in firmware if it is not needed.', 416.56 + 2.54, 66.04)
     return S.items
 
 
