@@ -23679,7 +23679,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b1811f2a-8a96-4366-9b16-c2555cd276bb")
+		(uuid "77662e96-0afd-4764-94fe-df7eda390671")
 	)
 	(global_label "RF_FWD_DET"
 		(shape bidirectional)
@@ -23691,7 +23691,7 @@
 			)
 			(justify right)
 		)
-		(uuid "ad504589-1d1c-45fd-81c3-589097c28494")
+		(uuid "3e16aa54-61be-4df2-818b-c733fe40d686")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 226.06 0)
 			(effects
@@ -23711,7 +23711,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2c820fd5-48a7-4680-ab56-21c1f8dd9419")
+		(uuid "3ba52d65-1223-4ec1-b3e0-7ba009aced9f")
 	)
 	(global_label "RF_REF_DET"
 		(shape bidirectional)
@@ -23723,7 +23723,7 @@
 			)
 			(justify right)
 		)
-		(uuid "8fcf9bc6-ea53-405d-83e8-733cb0871973")
+		(uuid "f6a46861-40e5-4174-8cbf-59ec53b7f0f1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 228.6 0)
 			(effects
@@ -23743,7 +23743,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bc68d2f3-b4c5-450c-a2d1-5cda9f139101")
+		(uuid "326bab74-8a70-46cd-acba-ec32cb3b14c7")
 	)
 	(global_label "RF_TOT_OK"
 		(shape bidirectional)
@@ -23755,7 +23755,7 @@
 			)
 			(justify right)
 		)
-		(uuid "a211c1df-4f40-4924-97f3-d59cc7d9f981")
+		(uuid "0b33b422-e1f6-4a97-9a00-3323de5b4edf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 231.14 0)
 			(effects
@@ -23766,9 +23766,37 @@
 			)
 		)
 	)
-	(no_connect
-		(at 163.83 139.7)
-		(uuid "61f1a254-93c7-4ce4-b4c3-282908428e44")
+	(wire
+		(pts
+			(xy 163.83 139.7)
+			(xy 166.37 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e14b60d2-fe67-46a6-9a81-c50b6ddcc1fd")
+	)
+	(global_label "PA_TEMP"
+		(shape bidirectional)
+		(at 166.37 139.7 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "49b7142f-ac7c-487e-865d-22752f088155")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 166.37 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(sheet
 		(at 200.66 115.57)
@@ -23785,7 +23813,7 @@
 		(fill
 			(color 0 0 0 0.0000)
 		)
-		(uuid "48ba4406-eea1-4aa2-9c4a-b59c12df4577")
+		(uuid "fdd39320-f952-42bc-9ab5-7274d7031458")
 		(property "Sheetname" "RF"
 			(at 200.66 114.8584 0)
 			(effects
@@ -23812,7 +23840,7 @@
 			)
 		)
 	)
-	(text "LR2021 + discrete 30 dBm front end on sheet 2 (RF).\nGlobal labels in: SPI1_*, SPI1_CS0, RF1_RST, RF1_IO0 (BUSY), RF1_IO1 (IRQ),\nRF1_IO2, RF1_TX_EN, RF_VCC, +3V3. Out: RF_ANT (to J2), RF_FWD_DET (PD11),\nRF_REF_DET (PD12), RF_TOT_OK (PD13). RF1_RX_EN (PA3) is gone: the LR2021 switches the LNA."
+	(text "LR2021 + discrete 30 dBm front end on sheet 2 (RF).\nGlobal labels in: SPI1_*, SPI1_CS0, RF1_RST, RF1_IO0 (BUSY), RF1_IO1 (IRQ),\nRF1_IO2, RF1_TX_EN, RF_VCC, +3V3. Out: RF_ANT (to J2), RF_FWD_DET (PD11),\nRF_REF_DET (PD12), RF_TOT_OK (PD13), PA_TEMP (PA3, was RF1_RX_EN: the LR2021 now switches the LNA)."
 		(exclude_from_sim no)
 		(at 200.66 146.05 0)
 		(effects
@@ -23821,13 +23849,13 @@
 			)
 			(justify left top)
 		)
-		(uuid "88a29f5e-bdcd-4c5c-8ecc-2a78a6d66e44")
+		(uuid "c6187f63-ef16-4232-89ac-35d779a44aa6")
 	)
 	(sheet_instances
 		(path "/"
 			(page "1")
 		)
-		(path "/48ba4406-eea1-4aa2-9c4a-b59c12df4577"
+		(path "/fdd39320-f952-42bc-9ab5-7274d7031458"
 			(page "2")
 		)
 	)

@@ -65,7 +65,7 @@ for name in v4_symbols.PARTS:
     s[1] = q('proves_rf:' + name)
     rf_libsyms.append(s)
 for libfile, name in [('Device', 'R'), ('Device', 'C'), ('Device', 'L'), ('Device', 'FerriteBead'),
-                      ('Device', 'D'), ('74xGxx', '74LVC1G11'), ('Comparator', 'LMV331'),
+                      ('Device', 'D'), ('Device', 'Thermistor_NTC'), ('74xGxx', '74LVC1G11'), ('74xGxx', '74LVC1G08'), ('Comparator', 'LMV331'),
                       ('Connector', 'TestPoint'), ('power', 'GND'), ('power', '+3V3'), ('power', 'PWR_FLAG')]:
     rf_libsyms.append(lib_symbol_from(libfile, name))
 rf_libsyms.append([e for e in libsyms if isinstance(e, list) and e[0] == 'symbol'
@@ -196,6 +196,7 @@ LCSC = {('R', '10k'): 'C25744', ('R', '1k'): 'C11702', ('R', '4.7k'): 'C25900', 
         ('C', '6.8pF'): 'C2169817', ('C', '12pF'): 'C161305', ('L', '22nH'): 'C84341'}
 
 S = None  # current sheet
+N_SPREAD = 0
 
 def R(ref, val, x, y, a, b, rot=0, fp=R0402, dnp=False):
     S.part('Device:R', ref, val, x, y, rot, nets={'1': a, '2': b}, fp=fp, dnp=dnp, lcsc=LCSC.get(('R', val), ''))
@@ -209,8 +210,8 @@ def L(ref, val, x, y, a, b, rot=0, fp=L0402, mpn='', dnp=False):
            lcsc=LCSC.get(('L', val), ''))
 
 def FB(ref, x, y, a, b):
-    S.part('Device:FerriteBead', ref, 'BLM15BD601SN1D', x, y, 90, nets={'1': a, '2': b},
-           fp='Inductor_SMD:L_0402_1005Metric', mpn='BLM15BD601SN1D')
+    S.part('Device:FerriteBead', ref, '50R@100MHz', x, y, 90, nets={'1': a, '2': b},
+           fp='Inductor_SMD:L_0402_1005Metric')
 
 def TP(ref, x, y, net):
     S.part('Connector:TestPoint', ref, 'RF probe', x, y, 0, nets={'1': net}, fp=TP_RF, show_val=False)
@@ -301,17 +302,17 @@ def build_rf(sheet_path):
     chain_series('L', 'L505', '4.7nH', 314.96, 35.56, 'L:TXM3', 'L:LR_TX_OUT', mpn='LQW15AN4N7J00D')
     shunt('C', 'C516', 'DNP', 325.12, 43.18, 'L:LR_TX_OUT', dnp=True)
     TP('TP501', 325.12, 25.4, 'L:LR_TX_OUT')
-    shunt('R', 'R510', '150', 335.28, 43.18, 'L:LR_TX_OUT')
-    chain_series('R', 'R511', '37.4', 345.44, 35.56, 'L:LR_TX_OUT', 'L:PA_IN_PAD')
-    shunt('R', 'R512', '150', 355.6, 43.18, 'L:PA_IN_PAD')
+    shunt('R', 'R510', '294', 335.28, 43.18, 'L:LR_TX_OUT')
+    chain_series('R', 'R511', '17.8', 345.44, 35.56, 'L:LR_TX_OUT', 'L:PA_IN_PAD')
+    shunt('R', 'R512', '294', 355.6, 43.18, 'L:PA_IN_PAD')
     chain_series('R', 'R513', '0', 375.92, 25.4, 'L:LR_TX_OUT', 'L:PA_OUT_M', dnp=True)
     S.text('LF PA match = Semtech EVK 868/915 topology (L2 C2 C3, L3||C4 2nd-harmonic notch, C9, L5)\n'
            'with every reactance scaled x2.04 to 437 MHz; L502 VR_PA choke >= 200 mA, Q >= 30.\n'
            'Starting values: replace with Semtech 490 MHz reference values (datasheet Table 7-20 /\n'
            'CN490 design) or the openEMS + S-parameter sim before order. C516 = tuning spot.\n'
-           'R510-R512 = 6 dB pi pad (150/37.4/150): PA needs ~+13 dBm in for 30 dBm out at ~17 dB gain,\n'
-           'so the LR2021 runs ~+19-20 dBm (max +22). 10 dB pad: 96.3/71.5/96.3; 3 dB: 294/17.8/294.\n'
-           'R513 (DNP) = PA BYPASS: fit R513, remove R511, and the LR2021 drives the coupler/switch/LPF\n'
+           'R510-R512 = 3 dB pi pad (294/17.8/294): PA needs ~+13-15 dBm in for 30 dBm out at 15-17 dB gain,\n'
+           'so the LR2021 runs ~+16-18 dBm (max +22). 6 dB: 150/37.4/150; 10 dB: 96.3/71.5/96.3.\n'
+           'R513 (DNP) = PA BYPASS: fit R513, remove R510/R511 and C526; the LR2021 drives the coupler/switch/LPF\n'
            'directly (~+22 dBm, RX path unchanged).', 238.76 + 2.54, 53.34)
 
     # 4 PA ------------------------------------------------------------------------
@@ -342,17 +343,22 @@ def build_rf(sheet_path):
     TP('TP503', 297.18, 96.52, 'L:PA_OUT_M')
     S.part('easyeda2kicad:TPS22918DBV', 'U503', 'TPS22918DBVR', 345.44, 93.98,
            fp='Package_TO_SOT_SMD:SOT-23-6', lcsc='C131941',
-           nets={'1': 'G:RF_VCC', '2': 'P:GND', '3': 'L:PA_EN', '4': 'NC', '5': 'L:PA_VCC', '6': 'L:PA_VCC'})
+           nets={'1': 'G:RF_VCC', '2': 'P:GND', '3': 'L:PA_PWR_EN', '4': 'NC', '5': 'L:PA_VCC', '6': 'L:PA_VCC'})
     C('C528', '1uF', 368.3, 93.98, 'G:RF_VCC')
+    S.part('Device:Thermistor_NTC', 'RT501', '10k NTC', 381.0, 111.76, 0, nets={'1': 'G:PA_TEMP', '2': 'P:GND'},
+           fp=R0402, mpn='NCP15XH103F03RC')
+    R('R545', '10k', 381.0, 96.52, 'P:+3V3', 'G:PA_TEMP')
+    TP('TP507', 335.28, 81.28, 'L:PA_VCC')
     S.text('TQP7M9106 2 W InGaP HBT (50-1500 MHz, P1dB +33 dBm, 5 V): replaces OreSat C3\'s EOL TQP7M9105.\n'
            'Bias per Qorvo PCB900: VBIAS = VCC; IREF via R514 240R + R515 280R 1% -> ICQ ~455 mA.\n'
            'L507 collector choke 47 nH >= 1 A (1008). C525 shunt at ~10 mm from the pins and\n'
            'L506/C518/C519 input match are STARTING VALUES: set them from Qorvo\'s 450-800 MHz reference\n'
            'design (ra008346) / S-parameters before order (datasheet tunes 920-960 MHz only).\n'
            'Unmatched S21 at 400 MHz is 11.4 dB; expect ~17 dB tuned (guess).\n'
-           'U503 TPS22918 switches RF_VCC to the PA only while PA_EN is high (CT open, fastest ramp;\n'
-           'firmware raises TX_EN >= 1 ms before TX). PA draws ~0.5-0.8 A at 5 V: needs a 1.5 A USB-C host.\n'
-           'Exposed pad: full via field into In1/B.Cu GND (thermal path; ~1.5 W dissipated at 30 dBm).',
+           'U503 TPS22918 powers the PA from PA_PWR_EN = RF1_TX_EN AND RF_TOT_OK (U511), so firmware raises\n'
+           'TX_EN >= 1 ms before the LR2021 starts TX (CT open). PA draws ~0.6-0.8 A at 5 V: 1.5 A USB-C host.\n'
+           'Exposed pad: full via field into In1/B.Cu GND. Dissipation ~2.3-3 W at 30 dBm (EE-03): firmware\n'
+           'duty budget from PA_TEMP (RT501 NTC at the PA pad, PA3 ADC1_IN8).',
            152.4 + 3.81, 127.0)
 
     # 5 coupler + detectors -------------------------------------------------------------
@@ -430,31 +436,35 @@ def build_rf(sheet_path):
                  '5': 'NC', '8': 'NC', '9': 'P:GND'})
     R('R531', '1k', 248.92, 264.16, 'L:LNA_SD', 'L:LNA_SD_R', rot=90)
     R('R532', '10k', 236.22, 271.78, 'P:+3V3', 'L:LNA_SD')
-    L('L510', '68nH', 287.02, 241.3, 'G:RF_VCC', 'L:LNA_RFOUT', fp=L0603, mpn='LQW18AN68NG00D')
-    C('C545', '100pF', 299.72, 241.3, 'G:RF_VCC')
-    C('C546', '1uF', 307.34, 241.3, 'G:RF_VCC')
+    L('L510', '68nH', 287.02, 241.3, 'U:+3V3', 'L:LNA_RFOUT', fp=L0603, mpn='LQW18AN68NG00D')
+    C('C545', '100pF', 299.72, 241.3, 'P:+3V3')
+    C('C546', '1uF', 307.34, 241.3, 'P:+3V3')
     chain_series('C', 'C547', '100pF', 299.72, 256.54, 'L:LNA_RFOUT', 'L:LNA_OUT_DC')
     TP('TP505', 309.88, 266.7, 'L:LNA_OUT_DC')
     S.part('proves_rf:TA0692A', 'FL502', 'DNP (spare SAW)', 322.58, 271.78, fp='Filter:Filter_SAW-6_3.8x3.8mm',
            dnp=True, nets={'2': 'L:LNA_OUT_DC', '5': 'L:RX_POST', '1': 'P:GND', '3': 'P:GND', '4': 'P:GND', '6': 'P:GND'})
     chain_series('R', 'R533', '0', 322.58, 256.54, 'L:LNA_OUT_DC', 'L:RX_POST')
-    shunt('R', 'R534', 'DNP', 337.82, 264.16, 'L:RX_POST', dnp=True)
-    chain_series('R', 'R535', '0', 347.98, 256.54, 'L:RX_POST', 'L:LR_RX_IN')
-    shunt('R', 'R536', 'DNP', 358.14, 264.16, 'L:LR_RX_IN', dnp=True)
+    shunt('R', 'R534', '96.3', 337.82, 264.16, 'L:RX_POST')
+    chain_series('R', 'R535', '71.5', 347.98, 256.54, 'L:RX_POST', 'L:LR_RX_IN')
+    shunt('R', 'R536', '96.3', 358.14, 264.16, 'L:LR_RX_IN')
     TP('TP506', 358.14, 246.38, 'L:LR_RX_IN')
     chain_series('C', 'C548', '39pF', 370.84, 256.54, 'L:LR_RX_IN', 'L:RXM1')
     shunt('C', 'C549', '4.7pF', 381.0, 264.16, 'L:RXM1')
     chain_series('L', 'L511', '47nH', 391.16, 256.54, 'L:RXM1', 'L:LR_RFI', mpn='LQW15AN47NJ00D')
     S.text('SAW before LNA (blocking first; costs ~1.4 dB NF). TA0692A: 433 MHz centre, >= 20 MHz BW,\n'
            '1.4 dB IL, +10 dBm max in (after the switch: TX leakage 30 - 46 = -16 dBm). No 436.5 MHz part found.\n'
-           'TQP3M9036: 50-2000 MHz, NF ~0.45 dB, ~20 dB gain, 5 V via L510 68 nH (Qorvo broadband board).\n'
+           'TQP3M9036: 50-2000 MHz, NF ~0.4 dB, ~19 dB gain, OP1dB +18 dBm at 3.3 V via L510 68 nH (Qorvo board).\n'
            'SD high = off: R532 holds it off until LR2021 DIO7 (RF switch output) pulls it low in RX.\n'
            'FL502 = spare filter footprint (2nd SAW, as OreSat C3) with R533 0R bypass fitted.\n'
-           'R534-R536 = optional RX pad (0R fitted). R530 (DNP) = LNA BYPASS: fit R530, remove C544/C547.\n'
+           'R534-R536 = 10 dB RX pad (EE-04): a 30 dBm stick 1 m away puts ~+5 dBm at J2; the saturated LNA\n'
+           '(+18 dBm) then lands at +8 dBm, under the LR2021 +10 dBm abs max. Costs ~1 dB NF; 0R/DNP removes it.\n'
+           'R530 (DNP) = LNA BYPASS: fit R530, remove C544/C547.\n'
            'RX match = EVK RFI_LF (C8 series, C7 shunt, L4 series) scaled x2.04: tune before order.',
            205.74 + 2.54, 268.0)
 
     # 8 TX gate + time-out ---------------------------------------------------------------
+    global N_SPREAD
+    N_SPREAD = len(S.items)  # block 8 is drawn in its final place; spread() skips it
     S.frame(8, 'TX GATE (U509) AND HARDWARE TX TIME-OUT (U510)', 12.7, 123.19, 152.4, 198.12)
     S.part('74xGxx:74LVC1G11', 'U509', '74LVC1G11', 40.64, 144.78, fp='Package_TO_SOT_SMD:SOT-363_SC-70-6',
            mpn='SN74LVC1G11DCKR',
@@ -462,17 +472,24 @@ def build_rf(sheet_path):
     shunt('R', 'R537', '100k', 20.32, 154.94, 'L:RF_LR_TX')
     shunt('R', 'R538', '100k', 63.5, 154.94, 'L:PA_EN')
     C('C550', '100nF', 55.88, 134.62, 'P:+3V3')
-    R('R539', '1M', 81.28, 132.08, 'L:RF_LR_TX', 'L:TOT_RC', rot=90)
-    shunt('C', 'C551', '10uF', 91.44, 139.7, 'L:TOT_RC', fp=C0603)
+    R('R539', '1M', 81.28, 132.08, 'G:RF1_TX_EN', 'L:TOT_RC', rot=90)
+    shunt('C', 'C551', '10uF', 91.44, 139.7, 'L:TOT_RC', fp='Capacitor_SMD:C_0805_2012Metric')
     S.part('Device:D', 'D501', '1N4148WS', 81.28, 152.4, 90, nets={'1': 'L:TOT_DIS', '2': 'L:TOT_RC'},
            fp='Diode_SMD:D_SOD-323')
-    R('R540', '100', 71.12, 152.4, 'L:RF_LR_TX', 'L:TOT_DIS', rot=90)
+    R('R540', '10k', 71.12, 152.4, 'G:RF1_TX_EN', 'L:TOT_DIS', rot=90)
     S.part('Comparator:LMV331', 'U510', 'LMV331', 119.38, 144.78, fp='Package_TO_SOT_SMD:SOT-353_SC-70-5',
            lcsc='C7976', mpn='LMV331IDCKR',
            nets={'1': 'L:TOT_REF', '3': 'L:TOT_RC', '4': 'G:RF_TOT_OK', '5': 'P:+3V3', '2': 'P:GND'})
     R('R541', '100k', 101.6, 129.54, 'P:+3V3', 'L:TOT_REF')
     shunt('R', 'R542', '180k', 101.6, 157.48, 'L:TOT_REF')
     R('R543', '10k', 139.7, 132.08, 'P:+3V3', 'G:RF_TOT_OK')
+    R('R544', '1M', 119.38, 162.56, 'L:TOT_REF', 'G:RF_TOT_OK', rot=90)
+    S.part('74xGxx:74LVC1G08', 'U511', '74LVC1G08', 40.64, 177.8, fp='Package_TO_SOT_SMD:SOT-353_SC-70-5',
+           mpn='SN74LVC1G08DCKR',
+           nets={'1': 'G:RF1_TX_EN', '2': 'G:RF_TOT_OK', '4': 'L:PA_PWR_EN', '5': 'P:+3V3', '3': 'P:GND'})
+    shunt('R', 'R546', '100k', 63.5, 185.42, 'L:PA_PWR_EN')
+    C('C553', '100nF', 55.88, 167.64, 'P:+3V3')
+    TP('TP508', 76.2, 180.34, 'L:PA_EN')
     C('C552', '100nF', 139.7, 157.48, 'P:+3V3')
     return S.items
 
@@ -511,10 +528,12 @@ def spread(items):
 
 
 def rf_notes_block():
-    S.text('PA_EN = RF1_TX_EN (MCU PA2) AND RF_LR_TX (LR2021 DIO8, high only in tx_lf) AND RF_TOT_OK.\n'
-           'Time-out: R539 1M x C551 10uF charges while RF_LR_TX is high; at 64 % (R541/R542 -> 2.12 V)\n'
-           'U510 pulls RF_TOT_OK low after ~10 s of continuous TX, which drops PA_EN (PA supply off,\n'
-           'switch to RX, detectors off). D501/R540 discharge C551 when RF_LR_TX falls, re-arming it.\n'
+    S.text('PA_PWR_EN = RF1_TX_EN (MCU PA2) AND RF_TOT_OK (U511) -> U503 PA supply, so the PA is biased\n'
+           'before the LR2021 starts TX. PA_EN = PA_PWR_EN terms AND RF_LR_TX (LR2021 DIO8, high only in\n'
+           'tx_lf) (U509) -> T/R switch CTRL and detector enables.\n'
+           'Time-out: R539 1M x C551 10uF charges while RF1_TX_EN is high; U510 trips at ~2.19 V and\n'
+           're-arms at ~1.99 V (R544 1M hysteresis) after ~10 s of continuous TX_EN, dropping both enables\n'
+           '(PA off, switch to RX). D501 + R540 10k discharge C551 when TX_EN falls (<= 0.3 mA into PA2).\n'
            'Firmware reads RF_TOT_OK on PD13. All enables default low (R537/R538 100k, R12 on root).',
            12.7 + 2.54, 167.64)
 
@@ -620,8 +639,11 @@ def edit_root(t, sheet_uuid):
         d = outward(urot, pa)
         R_.wire(tx, ty, tx + d[0] * 2.54, ty + d[1] * 2.54)
         R_.label(net, tx + d[0] * 2.54, ty + d[1] * 2.54, d, True)
-    px, py, _ = mcu_pins['26']
-    R_.no_connect(*pin_xy(ux, uy, urot, px, py))
+    px, py, pa = mcu_pins['26']
+    tx, ty = pin_xy(ux, uy, urot, px, py)
+    d = outward(urot, pa)
+    R_.wire(tx, ty, tx + d[0] * 2.54, ty + d[1] * 2.54)
+    R_.label('PA_TEMP', tx + d[0] * 2.54, ty + d[1] * 2.54, d, True)
 
     # Sheet symbol for the RF sheet inside the old E22 block.
     sheet = ['sheet', ['at', '200.66', '115.57'], ['size', '50.8', '25.4'], ['exclude_from_sim', 'no'],
@@ -637,7 +659,7 @@ def edit_root(t, sheet_uuid):
     R_.text('LR2021 + discrete 30 dBm front end on sheet 2 (RF).\n'
             'Global labels in: SPI1_*, SPI1_CS0, RF1_RST, RF1_IO0 (BUSY), RF1_IO1 (IRQ),\n'
             'RF1_IO2, RF1_TX_EN, RF_VCC, +3V3. Out: RF_ANT (to J2), RF_FWD_DET (PD11),\n'
-            'RF_REF_DET (PD12), RF_TOT_OK (PD13). RF1_RX_EN (PA3) is gone: the LR2021 switches the LNA.',
+            'RF_REF_DET (PD12), RF_TOT_OK (PD13), PA_TEMP (PA3, was RF1_RX_EN: the LR2021 now switches the LNA).',
             200.66, 146.05)
     for e in find(t, 'text'):
         s = unq(e[1])
@@ -669,7 +691,7 @@ def main():
     sheet_uuid = str(uuid.uuid4())
     rf_uuid = str(uuid.uuid4())
     items = build_rf('/%s/%s' % (root_uuid, sheet_uuid))
-    spread(S.items)
+    spread(S.items[:N_SPREAD])
     rf_notes_block()
     rf = ['kicad_sch', ['version', '20260306'], ['generator', '"eeschema"'], ['generator_version', '"10.0"'],
           ['uuid', q(rf_uuid)], ['paper', '"A2"'],

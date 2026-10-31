@@ -1,25 +1,35 @@
-# Design decisions log (radio stick V3, LQFP-100)
+# Design decisions log (radio stick V4, LR2021 + 30 dBm front end)
+
+V4 starts from V3 at 819b4ae. V3's decisions (`../proves_radio_stick_V3/DECISIONS.md`) still hold for the
+MCU island unless a row below changes them. Rows marked **CALL** were made while Michael was away, using
+the default named in the row; each is listed in the design-state artifact for his ruling.
+
 | # | Decision | Why | Source |
 |---|---|---|---|
-| 1 | MCU STM32U575VIT6 C5270999 (non-Q), footprint LQFP-100 | JLC 188 @ $6.33; pin-identical to U5A5VJT6 | Michael 06:24Z, ST pin data |
-| 2 | J3 = UART4 + I2C3 + SPI2 + CS at once; D2 user LED PC6; 4.7k I2C3 pull-ups | face board + SD breakout + UART simultaneously | pin map |
-| 3 | RF1_RX_EN PB5 -> PC7 (later PA3, row 9); SPI2 MISO/MOSI PB14/PB15 -> PC2/PC3 | PB5/PB14 are UCPD1 dead-battery pins, PA15/PB15 CC pins (ST pin data) | EE1-01/02 |
-| 4 | Keep radio power default ON (R95 pull-up, PB4) | matches V2 and FC behavior; idle current small | EE1-06 declined |
-| 5 | R14/R15 BUSY/DIO1 pull-ups DNP | back-power the unpowered radio | EE1-07 |
-| 6 | No J3 series resistors; J3 is 3.3 V logic only (silk) | board space; prototype | EE1-08 declined |
-| 7 | LSE drive medium-high in DTS | 7 pF crystal margin | EE1-04 |
-| 8 | 30 dBm only on >=1.5 A USB-C hosts (CC sense), firmware rule | E22 ~650 mA TX vs 500 mA USB2 | EE1-03 |
-| 9 | Radio pins to the E22-facing side: CS PC4, RST PE3, DIO2 PC5, RXEN PA3, TXEN PA2; RF_PWR_EN PE2 (not PC3, which SPI2 MOSI needs) | E22 route length 425 -> ~309 mm; avoid UCPD pins | L3 + EE1-01 |
-| 10 | Delete J4 + I2C1 pull-ups R39/R41; delete R7/R8 0R | no room in the island; UART/3V3/GND on STDC14 | L1, L2 |
-| 11 | Crystals and most decaps on the bottom side, inside the LQFP shadow | 1 mm free left of MCU, 0 above | L6 |
-| 12 | Layout r1 review acted as the pre-layout schematic review; no separate r2 layout schematic pass | its findings are placement items, verified in layout review | process |
-| 13 | Schematic review r2: 0 blockers; fixed stale GPIO18/J4 notes and the pin map README | review-sch-ee-r2 | EE2-04/05 |
-| 14 | Keep radio default ON (R95 to +3V3) | matches V2 behaviour students know; moving R95 to GND is now free if wanted | EE2 minor, declined |
-| 15 | J3 symbol overlaps the title block in the render: left as is | cosmetic; moving a V2-copied symbol risks broken wires | EE2-07 declined |
-| 16 | E22-400M30S (C411292) shows no LCSC/JLC stock: Michael checks in JLC BOM tool; fallback U3 DNP + hand-fit or pre-order | JLC blocked from the cloud | EE2-01 open |
-| 17 | Netclasses: Default 0.2/0.15, via 0.6/0.3; USB 0.25/0.15; +3V3 0.3; 5 V rails 0.5 | LQFP 0.5 mm escape; JLC 4-layer min 0.09 mm | layout |
-| 18 | Routing: Freerouting 2.1.0 via a headless Java driver (outer layers only, 4 variants, best kept), then maze_v3 for leftovers and plane ties | Freerouting CLI never writes the SES; inner layers stay planes | layout |
-| 19 | Layout r1: C113 turned so VCAP/GND sit under pins 48/49; plane-tie vias on 11 supply pins; J5 turned 180, U4 to 270 to free SWO and VBUS | review-pcb-*-r1 | B1, M1, M3 |
-| 20 | Layout r2: both reviewers GO for 5 prototypes. Fixed J3 pin labels (port letter + number, P dropped to fit 2.54 mm), BOOT/RESET/USER labels behind the switches (V2 "RST" was stale), 7.4 mm dead GND stub, 0.46/0.2 GND vias for U4.2 and U1.27/C102.2 | review-pcb-*-r2 | N3, EE r2 #4 |
-| 21 | Deferred to next spin: U1 pin 99 ground (8 mm), HSE/LSE trace length 9-11 mm, USB pair coupling and D+ ESD stub (matters only for U5A5 HS), fiducials, VCAP/RF_VCC test points, keyed J5 | none stops boot, FS USB or SWD (EE r2) | open |
-| 22 | Order settings: tented vias, two-sided PCBA, BOM/CPL from jlcpcb/production_files (footprints carry no LCSC field); check LQFP/U4/U2/U19/Y101/J12/J5 rotation in JLC's preview | CPL offsets learned from V2; J5 offset unknown | open |
+| 1 | Replace the E22-400M30S with a native Semtech LR2021 and a discrete 1 W chain on the stick in rev 1 (no module, no barefoot rev) | Michael, 10-30 20:11Z | in-house radio thread |
+| 2 | Front end follows the OreSat C3 UHF topology: gain-block PA, pads between stages, QPC1022 T/R switch, LPF, TX time-out, RF probe pads, coupler + two log detectors, SAW + LNA | Michael, 10-30 20:36Z | in-house radio thread |
+| 3 | **CALL** OreSat C3 is used as a reference only: own schematic and generator, no OreSat files copied, so the stick keeps its license. The QPC1022 land pattern was drawn from the package size with OreSat's pad grid as a cross-check | OreSat is CERN-OHL-S; Michael has not ruled | coordinator brief |
+| 4 | PA = Qorvo TQP7M9106 (2 W HBT, 50-1500 MHz, 5 V, QFN-24 4x4) | OreSat's TQP7M9105 is EOL; TQP7M9103/RFPA0133/TQP9309 EOL; TQP7M9104/QPA9442 start at 600 MHz; GRF5115 abs max 5.5 V too close to VBUS | research/rf-parts.md s2 |
+| 5 | LR2021 TX (RFO_LF) and RX (RFI_LF) run as two separate 50-ohm ports; only one T/R switch, at the antenna side | LR2021 has separate PA and LNA pins; OreSat's AT86RF215 needed a second switch | Semtech AN1200.66 via research |
+| 6 | Chain order TX: LR2021 match -> 6 dB pad -> PA -> coupler -> QPC1022 -> LPF -> J2. RX: QPC1022 -> SAW -> LNA -> (spare SAW) -> RX match | Coupler on the PA side keeps its loss out of RX; LPF last filters PA and switch harmonics | design |
+| 7 | **CALL** SAW before the LNA (Q6 default) | ground stick sits near other transmitters; costs ~1.4 dB NF | grill round 1 |
+| 8 | **CALL** Drive pad fitted at 6 dB, not OreSat's 10 dB | at ~17 dB PA gain (guess at 437 MHz) a 10 dB pad needs the LR2021 above its +22 dBm max | research s2.4 |
+| 9 | **CALL** Hardware TX time-out ~10 s (R539 1M x C551 10 uF, threshold 64 %), auto re-arms when the radio leaves TX; no MCU clear line | Q5 default; simpler than OreSat's MAX941 latch + clear | grill round 1 |
+| 10 | PA_EN = RF1_TX_EN (MCU) AND RF_LR_TX (LR2021 DIO8 RF-switch output) AND RF_TOT_OK; PA_EN drives the PA supply switch, T/R CTRL and both detectors | a stuck MCU line alone cannot key the PA; switch falls back to RX | design |
+| 11 | RF1_RX_EN removed (PA3 now NC, R11 deleted); the LNA shutdown comes from LR2021 DIO7 (RF-switch output, low only in rx_lf), R532 pull-up holds it off at POR | hardware-timed LNA switching; frees an MCU pin | design |
+| 12 | LR2021 VBAT from +3V3 (always on); PA and LNA from RF_VCC (U19 still gates it with RF_PWR_EN) | keeps SPI lines from back-powering an unpowered radio; PA needs 5 V | design |
+| 13 | **CALL** 32 MHz TCXO (YXC OW7EL89CENUXK7YLC-32M, +/-0.5 ppm, JLC stock) instead of the EVK crystal | 1.5 W of PA heat on a small board; narrow LoRa BW at 437 MHz | design |
+| 14 | **CALL** Thermal-via exposed-pad footprints on U501 (LR2021), U502 (PA), U508 (LNA) | 1.5 W PA dissipation and RF ground; the "no via-in-pad" default is about small SMD pads, but this is Michael's call | preferences default table |
+| 15 | **CALL** Separate A2 RF sheet (`rf.kicad_sch`) instead of one flat A3 sheet; global labels only, no sheet pins | ~110 new parts do not fit beside V3's A3 content | preferences (small boards flat) |
+| 16 | **CALL** LR2021 2.4 GHz port unused, no connector (Q4 default) | all RF area for 437 MHz | grill round 1 |
+| 17 | Match values (LR2021 TX/RX, PA input/output) are starting values scaled from vendor boards; they must be replaced by Semtech's 490 MHz values / Qorvo's 450-800 MHz design or an S-parameter sim before order | no 437 MHz reference reachable from the cloud | research s11 |
+| 18 | Fallbacks on the board: R513 PA bypass (+22 dBm), R530 LNA bypass, FL502 spare SAW footprint (R533 0R fitted), R534-R536 optional RX pad, DNP shunt-C tuning spots, six RF probe pads | Michael's layout fallbacks | in-house radio thread |
+| 19 | LCSC fields filled only where the number was confirmed (V3 BOM or research); the supply-chain pass fills the rest | never guess an LCSC number | preferences |
+| 20 | EE r1 EE-01: PA supply switch U503 now on PA_PWR_EN = RF1_TX_EN AND RF_TOT_OK (new U511 74LVC1G08); DIO8 gates only the T/R switch and detectors; timer runs from RF1_TX_EN | the PA was only powered after the LR2021 had started TX | review-sch-ee-r1 |
+| 21 | EE-02: R544 1M hysteresis on U510; R540 100R -> 10k; C551 to 0805 | chatter at the trip point; 26 mA discharge into a GPIO | review-sch-ee-r1 |
+| 22 | EE-03: RT501 10k NTC at the PA pad + R545 -> PA_TEMP on PA3 (ADC1_IN8); firmware duty budget; note corrected to 2.3-3 W | the 10 s time-out alone is no duty limit | review-sch-ee-r1 |
+| 23 | EE-04: 10 dB RX pad fitted after the LNA (R534/R536 96.3, R535 71.5); LNA on +3V3 | a nearby 30 dBm stick drives the LR2021 input past +10 dBm abs max; ~1 dB NF cost | review-sch-ee-r1 |
+| 24 | EE-05: LR2021 beads changed to 50 ohm @100 MHz (EVK BLM03EB500SN1D class), MPN left to the supply pass | 600 ohm 200 mA beads differ from the EVK | review-sch-ee-r1 |
+| 25 | EE-06: drive pad default 3 dB (294/17.8/294); PA bypass also removes R510 and C526 | margin if PA gain at 437 MHz is <= 15 dB | review-sch-ee-r1 |
+| 26 | EE-09: TP507 PA_VCC and TP508 PA_EN added; TOT_RC and LNA_SD left without pads (probe the resistors) | rails and enables only, per house rule | review-sch-ee-r1 |
+| 27 | EE-07 firmware (LR2021 driver, DIO RF-switch config after every cold start) and EE-08 (1.5 A host, inherited) are carried to the bring-up list, no hardware change | not schematic items | review-sch-ee-r1 |
