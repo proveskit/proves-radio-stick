@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write the JLCPCB order files for V3 into ../jlcpcb/ (run inside the KiCad 10 container).
+"""Write the JLCPCB order files for V4 into ../jlcpcb/ (run inside the KiCad 10 container).
 
-  gerber/            Gerbers + Excellon drills, and GERBER-proves_radio_stick_V3.zip
-  production_files/  BOM-proves_radio_stick_V3.csv  (Comment,Designator,Footprint,LCSC,Quantity)
-                     CPL-proves_radio_stick_V3.csv  (Designator,Val,Package,Mid X,Mid Y,Rotation,Layer)
+  gerber/            Gerbers + Excellon drills, and GERBER-proves_radio_stick_V4.zip
+  production_files/  BOM-proves_radio_stick_V4.csv  (Comment,Designator,Footprint,LCSC,Quantity)
+                     CPL-proves_radio_stick_V4.csv  (Designator,Val,Package,Mid X,Mid Y,Rotation,Layer)
 
 Same layout as V2's files. CPL rotations get JLC's per-package offsets: taken from V2's
 CPL where V2 used the same footprint, otherwise from ROTATION_OFFSET below. Check the
@@ -13,7 +13,7 @@ import csv, io, os, re, subprocess, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRJ = os.path.join(HERE, '..')
-NAME = 'proves_radio_stick_V3'
+NAME = 'proves_radio_stick_V4'
 OUT = os.path.join(PRJ, 'jlcpcb')
 GERB = os.path.join(OUT, 'gerber')
 PROD = os.path.join(OUT, 'production_files')
@@ -23,7 +23,7 @@ V2_CPL = os.path.join(PRJ, '..', 'proves_radio_stick_V2', 'jlcpcb', 'production_
                       'CPL-proves_radio_stick_V2.csv')
 V2_PCB = os.path.join(PRJ, '..', 'proves_radio_stick_V2', 'proves_radio_stick_V2.kicad_pcb')
 
-# Footprints new in V3 (offsets as in the kicad-jlcpcb-tools rotation table).
+# Footprints new since V2 (offsets as in the kicad-jlcpcb-tools rotation table).
 ROTATION_OFFSET = [
     (r'^LQFP-', 270),
     (r'^SOT-23', 180),
@@ -71,6 +71,13 @@ def bom():
         '--ref-range-delimiter', '', '--exclude-dnp', '-o', tmp, SCH)
     rows = list(csv.DictReader(open(tmp)))
     missing = [r['Designator'] for r in rows if not r['LCSC']]
+    # Parts with no LCSC number are consigned (or hand-fitted): listed for the order, not in the BOM.
+    with open(os.path.join(PROD, 'CONSIGN-%s.csv' % NAME), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Comment', 'Designator', 'Footprint', 'Quantity'])
+        for r in rows:
+            if not r['LCSC']:
+                w.writerow([r['Comment'], r['Designator'], r['Footprint'].split(':')[-1], r['Quantity']])
     with open(os.path.join(PROD, 'BOM-%s.csv' % NAME), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC', 'Quantity'])
