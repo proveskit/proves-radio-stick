@@ -639,6 +639,25 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PWR5V_PA",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.0,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -650,10 +669,6 @@
       {
         "netclass": "RF",
         "pattern": "/RF_ANT"
-      },
-      {
-        "netclass": "RF",
-        "pattern": "Net-(U3-ANT)"
       },
       {
         "netclass": "USB",
@@ -678,6 +693,138 @@
       {
         "netclass": "PWR5V",
         "pattern": "RF_5V_IN"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LR_RFO"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LR_TX_OUT"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/PA_IN_PAD"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/PA_IN_M"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/PA_RFIN"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/PA_RFOUT"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/PA_OUT_M"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/SW_TX"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/SW_ANT"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LPF_M"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/SW_RX"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LNA_IN"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LNA_RFOUT"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LNA_OUT_DC"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/SAW_OUT"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/RX_POST"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LR_RX_IN"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LR_RFI"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/CPL_FWD"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/CPL_REV"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LR_RFO_HF"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/LR_RFI_HF"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/RF_ANT_HF"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/HF1"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/HF2"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/HF3"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/HF4"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/TXM1"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/TXM2"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/TXM3"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/RF/RXM1"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "RF_ANT"
+      },
+      {
+        "netclass": "PWR5V_PA",
+        "pattern": "/RF/PA_VCC"
       }
     ]
   },

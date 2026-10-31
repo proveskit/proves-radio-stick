@@ -65,7 +65,7 @@ for name in v4_symbols.PARTS:
     s[1] = q('proves_rf:' + name)
     rf_libsyms.append(s)
 for libfile, name in [('Device', 'R'), ('Device', 'C'), ('Device', 'L'), ('Device', 'FerriteBead'),
-                      ('Device', 'D'), ('Device', 'Thermistor_NTC'), ('74xGxx', '74LVC1G11'), ('74xGxx', '74LVC1G08'), ('Comparator', 'LMV331'),
+                      ('Device', 'D'), ('Device', 'Thermistor_NTC'), ('74xGxx', '74LVC1G11'), ('74xGxx', '74LVC1G08'), ('Comparator', 'LMV331'), ('Transistor_FET', '2N7002'),
                       ('Connector', 'TestPoint'), ('Connector', 'Conn_Coaxial'), ('power', 'GND'), ('power', '+3V3'), ('power', 'PWR_FLAG')]:
     rf_libsyms.append(lib_symbol_from(libfile, name))
 rf_libsyms.append([e for e in libsyms if isinstance(e, list) and e[0] == 'symbol'
@@ -305,15 +305,14 @@ def build_rf(sheet_path):
     shunt('R', 'R510', '294', 335.28, 43.18, 'L:LR_TX_OUT')
     chain_series('R', 'R511', '17.8', 345.44, 35.56, 'L:LR_TX_OUT', 'L:PA_IN_PAD')
     shunt('R', 'R512', '294', 355.6, 43.18, 'L:PA_IN_PAD')
-    chain_series('R', 'R513', '0', 375.92, 25.4, 'L:LR_TX_OUT', 'L:PA_OUT_M', dnp=True)
     S.text('LF PA match = Semtech EVK 868/915 topology (L2 C2 C3, L3||C4 2nd-harmonic notch, C9, L5)\n'
            'with every reactance scaled x2.04 to 437 MHz; L502 VR_PA choke >= 200 mA, Q >= 30.\n'
            'Starting values: replace with Semtech 490 MHz reference values (datasheet Table 7-20 /\n'
            'CN490 design) or the openEMS + S-parameter sim before order. C516 = tuning spot.\n'
            'R510-R512 = 3 dB pi pad (294/17.8/294): PA needs ~+13-15 dBm in for 30 dBm out at 15-17 dB gain,\n'
            'so the LR2021 runs ~+16-18 dBm (max +22). 6 dB: 150/37.4/150; 10 dB: 96.3/71.5/96.3.\n'
-           'R513 (DNP) = PA BYPASS: fit R513, remove R510/R511 and C526; the LR2021 drives the coupler/switch/LPF\n'
-           'directly (~+22 dBm, RX path unchanged).', 238.76 + 2.54, 53.34)
+           'PA BYPASS (no bypass trace, it would loop around the PA): lift C517 and C526 and solder a\n'
+           'coax pigtail TP501 -> TP503; the LR2021 then drives the coupler/switch/LPF at ~+22 dBm.', 238.76 + 2.54, 53.34)
 
     # 4 PA ------------------------------------------------------------------------
     S.frame(4, 'POWER AMPLIFIER (U502 TQP7M9106) AND PA SUPPLY SWITCH (U503)', 152.4 + 2.54, 66.04, 408.94, 165.1)
@@ -337,6 +336,7 @@ def build_rf(sheet_path):
     L('L507', '47nH', 284.48, 81.28, 'L:PA_VCC', 'L:PA_RFOUT', fp='Inductor_SMD:L_1008_2520Metric',
       mpn='1008CS-470XJLC')
     C('C524', '100pF', 294.64, 81.28, 'L:PA_VCC')
+    C('C529', '22uF', 304.8, 81.28, 'L:PA_VCC', fp='Capacitor_SMD:C_0805_2012Metric')
     shunt('C', 'C525', '15pF', 271.78, 116.84, 'L:PA_RFOUT')
     chain_series('C', 'C526', '100pF', 284.48, 106.68, 'L:PA_RFOUT', 'L:PA_OUT_M')
     shunt('C', 'C527', 'DNP', 297.18, 116.84, 'L:PA_OUT_M', dnp=True)
@@ -402,10 +402,12 @@ def build_rf(sheet_path):
     S.frame(6, 'T/R SWITCH (U507 QPC1022) AND 5th-ORDER LPF', 205.74, 167.64, 408.94, 228.6)
     S.part('proves_rf:QPC1022', 'U507', 'QPC1022', 241.3, 195.58, fp='proves_rf:Qorvo_QPC1022_LGA-9_1.1x1.5mm',
            mpn='QPC1022TR7', ds='https://www.qorvo.com/products/p/QPC1022',
-           nets={'4': 'L:SW_TX', '8': 'L:SW_RX', '5': 'L:SW_CTRL', '6': 'L:SW_EN', '2': 'L:SW_ANT',
+           nets={'4': 'L:SW_RX', '8': 'L:SW_TX', '5': 'L:SW_CTRL', '6': 'L:SW_EN', '2': 'L:SW_ANT',
                  '7': 'P:+3V3', '1': 'P:GND', '3': 'P:GND', '9': 'P:GND'})
     C('C538', '2.2nF', 256.54, 180.34, 'P:+3V3')
-    R('R526', '10k', 213.36, 213.36, 'L:PA_EN', 'L:SW_CTRL', rot=90)
+    R('R526', '10k', 213.36, 213.36, 'P:+3V3', 'L:SW_CTRL', rot=90)
+    S.part('Transistor_FET:2N7002', 'Q501', '2N7002', 223.52, 182.88, fp='Package_TO_SOT_SMD:SOT-23',
+           lcsc='C8545', nets={'1': 'L:PA_EN', '3': 'L:SW_CTRL', '2': 'P:GND'})
     shunt('R', 'R527', '10k', 223.52, 220.98, 'L:SW_CTRL')
     shunt('C', 'C539', '100pF', 231.14, 220.98, 'L:SW_CTRL')
     R('R528', '10k', 246.38, 213.36, 'P:+3V3', 'L:SW_EN', rot=90)
@@ -417,9 +419,10 @@ def build_rf(sheet_path):
     shunt('C', 'C542', '12pF', 307.34, 203.2, 'L:LPF_M', mpn='GJM1555C1H120GB01D')
     chain_series('L', 'L509', '22nH', 317.5, 195.58, 'L:LPF_M', 'G:RF_ANT', fp=L0603, mpn='LQW18AN22NG00D')
     shunt('C', 'C543', '6.8pF', 330.2, 203.2, 'G:RF_ANT', mpn='GJM1555C1H6R8WB01D')
-    S.text('QPC1022: CTRL high = ANT-RF1 (TX), low = ANT-RF2 (RX); EN low = shutdown. CTRL/EN abs max\n'
-           '3.0 V, VIH 1.3-2.75 V, so 10k/10k dividers give 1.65 V from 3.3 V logic. EN always on.\n'
-           'CTRL follows PA_EN, so a time-out or a dropped TX_EN parks the antenna on RX.\n'
+    S.text('QPC1022: CTRL high = ANT-RF1, low = ANT-RF2; EN low = shutdown. CTRL/EN abs max 3.0 V,\n'
+           'VIH 1.3-2.75 V, so 10k/10k dividers give 1.65 V from 3.3 V logic. EN always on.\n'
+           'RX on RF1 and TX on RF2 so the TX/RX loop routes on one layer; Q501 inverts PA_EN, so CTRL\n'
+           'low = TX. Q501 off (PA_EN low, time-out, cold start) = CTRL 1.65 V = antenna on RX.\n'
            'LPF: 0.1 dB Chebyshev, ripple edge 520 MHz: 6.8p-22n-12p-22n-6.8p; ideal 0.05 dB at 437,\n'
            '26 dB at 874 MHz, 46 dB at 1311 MHz. High-Q C0G (GJM) and 0603 wirewound (LQW18).\n'
            'L2 (root sheet) 120 nH shunt at J2 = ESD/DC path to GND.', 284.48, 210.82)
