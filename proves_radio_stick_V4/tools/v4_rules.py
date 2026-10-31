@@ -5,8 +5,9 @@ The RF netclass used to carry the 0.5 mm pour clearance as its general
 clearance, which also applied pad-to-pad inside 0402 parts (0.4 mm gap), the
 QFN pins (0.25 mm) and the QPC1022 (0.2 mm). The netclass now has 0.2 mm, and
 a custom rule keeps copper pours 0.5 mm from RF copper (review section 4).
-Also adds the detector pad nets LS-06 listed to the RF class, and lets the QPC1022
-paddle via (LR-06) through.
+Also adds the detector pad nets LS-06 listed to the RF class, lets the QPC1022
+paddle via (LR-06, LR2-04) through, and keeps pours 0.3 mm (outer) and 0.5 mm (inner)
+from the board edge (LR2-12).
 
 Plain python, idempotent: python3 v4_rules.py
 """
@@ -24,16 +25,23 @@ RULES = '''(version 1)
   (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
   (constraint clearance (min 0.5mm)))
 
-# Layout review LR-06: the QPC1022 centre paddle takes a 0.25/0.15 mm via in pad
-# (filled and capped); it sits 0.175 mm from the neighbouring pads.
+# Layout review LR-06/LR2-04: the QPC1022 centre paddle takes a 0.30/0.20 mm via in pad
+# (filled and capped); its copper is 0.15 mm and its hole 0.20 mm from pads 2 and 6.
 (rule "QPC1022 paddle via clearance"
   (condition "A.Parent == 'U507' && B.Parent == 'U507'")
-  (constraint clearance (min 0.17mm))
-  (constraint hole_clearance (min 0.17mm)))
-(rule "QPC1022 paddle via size"
+  (constraint clearance (min 0.14mm))
+  (constraint hole_clearance (min 0.19mm)))
+(rule "QPC1022 paddle via ring"
   (condition "A.Parent == 'U507'")
-  (constraint annular_width (min 0.05mm))
-  (constraint hole_size (min 0.15mm)))
+  (constraint annular_width (min 0.05mm)))
+
+# LR2-12: pours stop 0.3 mm from the board edge on the outer layers and 0.5 mm on the planes.
+(rule "Outer pour edge keep-back"
+  (condition "A.Type == 'Zone' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu')")
+  (constraint edge_clearance (min 0.3mm)))
+(rule "Plane edge keep-back"
+  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu')")
+  (constraint edge_clearance (min 0.5mm)))
 '''
 
 pro = json.load(open(PRO))

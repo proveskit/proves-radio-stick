@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the V4 board from the committed V3-derived copy: steps 2-5 and 8-10 of the
+# Rebuild the V4 board from the committed V3-derived copy: steps 2-9 of the
 # README's "V4 board tools" table, in order. Usage, from proves_radio_stick_V4/tools/:
 #   ./build_v4.sh <netlist.xml> [workdir]
 # Set RUN to a wrapper that provides KiCad 10 python and kicad-cli (for example a docker
@@ -27,6 +27,7 @@ drc drc2.json
 $RUN python3 route_v4.py close "$W/drc2.json"
 cp ../proves_radio_stick_V4.kicad_pcb "$W/after_close.kicad_pcb"
 $RUN python3 route_v4.py finish
+python3 v4_stackup.py
 drc drc.json
 python3 - "$W/drc.json" <<'PY'
 import collections, json, sys

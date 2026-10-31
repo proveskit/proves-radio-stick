@@ -28,6 +28,7 @@ F_COST = 3.0
 CLASS_CLR = {'RF': RF_CLR, 'PWR5V': 0.21, 'PWR5V_PA': 0.21}
 EDGE_CLR = 0.25
 NO_B = (183.0, 89.5, 193.0, 99.5)   # PA thermal square: no B.Cu tracks (R14)
+PA_WINDOW = (184.0, 90.75, 192.0, 98.75)   # v4_zones.py B.Mask opening: GND vias only (LR2-05)
 MM = 1e6
 G = 0.1                      # grid pitch, mm
 CLR = 0.16                   # clearance kept to other nets, mm (rule is 0.15)
@@ -45,6 +46,21 @@ WIDTH = {'/RF/LR_VR_PA': 0.4, '/RF/LR_LXA': 0.3, '/RF/LR_LXB': 0.3, '/RF/PA_VCC'
 # B.Cu, and keep 1 mm from the 32 MHz reference on F.Cu.
 NET_LAYERS = {'/RF/LR_VDCC': (pcbnew.F_Cu, pcbnew.In2_Cu), '/RF/LR_VPAX': (pcbnew.F_Cu, pcbnew.In2_Cu)}
 QUIET = {'/RF/TCXO_OUT': 1.0, '/RF/LR_XTA': 1.0}
+# LR2-01: a signal that falls back to In2 stays out of In2 (tracks and vias) under the LR2021, its
+# TCXO and the MCU crystals, courtyard + 1 mm, unless it ends there. The crystal box is also a
+# KiCad rule area (v4_zones.py), so DRC holds every other route to it.
+IN2_AVOID = ('U501', 'Y501', 'Y101', 'Y102')
+FALLBACK = set()
+
+def in2_avoid(b, ends):
+    boxes = []
+    for ref in IN2_AVOID:
+        f = b.FindFootprintByReference(ref)
+        c = f.GetCourtyard(pcbnew.F_CrtYd if f.GetLayer() == pcbnew.F_Cu else pcbnew.B_CrtYd).BBox()
+        box = (c.GetLeft() / MM - 1, c.GetTop() / MM - 1, c.GetRight() / MM + 1, c.GetBottom() / MM + 1)
+        if not any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for x, y in ends):
+            boxes.append(box)
+    return boxes
 
 def route(b, net, a, z, width, ignore=()):
     """Path from a to z, or from a to a via onto net's plane when z is None."""
@@ -107,13 +123,21 @@ def route(b, net, a, z, width, ignore=()):
         return any(zn.IsOnLayer(layer) and (zn.GetDoNotAllowVias() if vias else zn.GetDoNotAllowTracks())
                    and zn.Outline().Collide(pt, int(r * MM)) for zn in keepouts)
 
+    avoid = in2_avoid(b, (a[:2], z[:2])) if net in FALLBACK else []
+    def in_avoid(x, y, r):
+        return any(bx0 - r < x < bx1 + r and by0 - r < y < by1 + r for bx0, by0, bx1, by1 in avoid)
+
     def hit(x, y, layer, r, vias=False):
         if kept_out(x, y, layer, r, vias):
+            return True
+        if (layer == pcbnew.In2_Cu or vias) and in_avoid(x, y, r):
             return True
         m = r + EDGE_CLR - CLR
         if not (ex0 + m < x < ex1 - m and ey0 + m < y < ey1 - m):
             return True
         if layer == pcbnew.B_Cu and NO_B[0] - r < x < NO_B[2] + r and NO_B[1] - r < y < NO_B[3] + r:
+            return True
+        if vias and net != 'GND' and PA_WINDOW[0] - r < x < PA_WINDOW[2] + r and PA_WINDOW[1] - r < y < PA_WINDOW[3] + r:
             return True
         pt = P(x, y)
         for o, layers, extra in grid.get((int(math.floor(x)), int(math.floor(y))), ()):
@@ -263,8 +287,8 @@ def drop_dangling(b, drc_path):
 RIP, TRIES = 1.5, 2      # rip-up radius round a failed connection's ends (grows per try), tries
 
 # Long runs that need the free channels before the short hops take them.
-FIRST = ('/RF/LR_VR_PA', 'SPI1_MISO', 'SPI1_SCK', 'SPI1_CS0', 'RF_PWR_EN', '/RF/LNA_SD', '/RF/SW_CTRL',
-         'SPI1_MOSI', 'RF1_IO0', 'RF1_IO2', '/RF/LR_VDCC', '/RF/LR_VPAX', 'RF_FWD_DET', 'RF_REF_DET', 'VBUS', 'PA_TEMP')
+FIRST = ('/RF/LR_VR_PA', 'SPI1_MISO', 'SPI1_SCK', 'SPI1_CS0', 'SPI1_MOSI', 'RF1_IO2', 'RF_PWR_EN', '/RF/LNA_SD',
+         '/RF/SW_CTRL', 'RF1_IO0', '/RF/LR_VDCC', '/RF/LR_VPAX', 'RF_FWD_DET', 'RF_REF_DET', 'VBUS', 'PA_TEMP')
 
 def escape_ends(b, net, e):
     """e plus every via and track end joined to it by copper of net (a hand-routed escape)."""
@@ -356,7 +380,9 @@ def close_from_drc(path):
             # Last resort for a signal the outer layers cannot take: In2 as a third layer (inside
             # the +3V3 plane, which refills round it), as the SIMO outputs use it.
             NET_LAYERS[net] = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
+            FALLBACK.add(net)
             found = route(b, net, a, z, w)
+            FALLBACK.discard(net)
             if found:
                 placed[job] = []
                 commit(b, net, found, w, placed[job])

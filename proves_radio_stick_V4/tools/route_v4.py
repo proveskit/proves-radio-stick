@@ -473,15 +473,88 @@ def stitch(b):
     return added
 
 def silk(b):
-    """Board name to V4; RF passives and probe pads lose their silk refs (no silk on RF
-    pads or lines, R23); ICs, connectors and filters keep theirs. Idempotent."""
+    """Board name to V4; RF passives lose their silk refs (no silk on RF pads or lines, R23).
+    The probe pads and the RF ICs, connectors and filters get a 1.0 / 0.16 mm reference set
+    clear of every mask opening, other silk and the RF lines (LR2-11). Idempotent."""
     for d in b.GetDrawings():
         if d.GetClass() == 'PCB_TEXT' and d.GetText().startswith('PROVES Radio Stick V3'):
             d.SetText('PROVES Radio Stick V4\nSTM32U575 + LR2021, 2026')
+    labels = []
     for f in b.GetFootprints():
         ref = f.GetReference()
-        if re.match(r'(C|R|L|FB|TP|RT)\d+$', ref) and f.GetX() / MM < RF_ZONE[2]:
+        if f.GetX() / MM >= RF_ZONE[2]:
+            continue
+        if LABEL.match(ref) and f.GetLayer() == F:
+            labels.append(f)
+        elif re.match(r'(C|R|L|FB|RT)\d+$', ref):
             f.Reference().SetVisible(False)
+    labels.sort(key=lambda f: (not f.GetReference().startswith('TP'), f.GetReference()))
+    missed = [f.GetReference() for f in labels
+              if not any(place_label(b, f, labels, size, w) for size, w in LABEL_SIZES)]
+    print('silk labels', len(labels) - len(missed), 'not placed', missed)
+
+LABEL = re.compile(r'(TP|U|J|FL|Y|D|Q)\d+$')
+LABEL_SIZES = ((1.0, 0.16), (0.8, 0.15))      # height, stroke (mm); the smaller one where 1.0 does not fit
+
+def box_of(it, m=0.0):
+    bb = it.BBox() if isinstance(it, pcbnew.SHAPE_POLY_SET) else it.GetBoundingBox()
+    return (bb.GetLeft() / MM - m, bb.GetTop() / MM - m, bb.GetRight() / MM + m, bb.GetBottom() / MM + m)
+
+def overlaps(a, c): return a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+
+def place_label(b, f, labels, size, stroke):
+    """Nearest spot (0.2 mm grid, 0 or 90 degrees) within 6 mm where the reference clears pads
+    and fiducial apertures by 0.15 mm, silk and RF tracks by 0.1 mm, the edge by 0.3 mm, and
+    (first pass) other parts' courtyards."""
+    t = f.Reference()
+    t.SetVisible(True)
+    t.SetTextSize(pcbnew.VECTOR2I(int(size * MM), int(size * MM)))
+    t.SetTextThickness(int(stroke * MM))
+    t.SetKeepUpright(True)
+    cx, cy = f.GetX() / MM, f.GetY() / MM
+    near = lambda it: math.hypot(it.GetX() / MM - cx, it.GetY() / MM - cy) < 12
+    pads = [p for g in b.GetFootprints() for p in g.Pads() if p.IsOnLayer(F) and near(p)]
+    rf = [w for w in b.GetTracks() if w.IsOnLayer(F) and w.GetNetClassName() == 'RF' and
+          w.Type() == pcbnew.PCB_TRACE_T and near(w)]
+    silk_items = [it for g in b.GetFootprints() if near(g) for it in g.GraphicalItems()
+                  if it.GetLayer() == pcbnew.F_SilkS and it.GetClass() == 'PCB_SHAPE']
+    silk_items += [d for d in b.GetDrawings() if d.GetLayer() == pcbnew.F_SilkS]
+    texts = [box_of(x, 0.1) for g in b.GetFootprints() if g is not f and near(g)
+             for x in (g.Reference(), g.Value()) if x.IsVisible() and x.GetLayer() == pcbnew.F_SilkS
+             and (g not in labels or labels.index(g) < labels.index(f))]
+    yards = [box_of(g.GetCourtyard(pcbnew.F_CrtYd)) for g in b.GetFootprints()
+             if g is not f and g.GetLayer() == F and near(g) and g.GetCourtyard(pcbnew.F_CrtYd).OutlineCount()]
+    e = b.GetBoardEdgesBoundingBox()
+    edge = (e.GetLeft() / MM + 0.3, e.GetTop() / MM + 0.3, e.GetRight() / MM - 0.3, e.GetBottom() / MM - 0.3)
+    own = box_of(f.GetCourtyard(pcbnew.F_CrtYd)) if f.GetCourtyard(pcbnew.F_CrtYd).OutlineCount() else box_of(f)
+    t.SetTextAngleDegrees(0)
+    t.SetPosition(f.GetPosition())
+    w0, h0 = (lambda bb: (bb[2] - bb[0], bb[3] - bb[1]))(box_of(t))
+    def gap(x, y):      # distance from the label centre to the part's courtyard
+        return math.hypot(max(own[0] - x, 0, x - own[2]), max(own[1] - y, 0, y - own[3]))
+    cands = [(cx + i * 0.2, cy + j * 0.2, a) for i in range(-30, 31) for j in range(-30, 31) for a in (0, 90)]
+    cands.sort(key=lambda c: (gap(c[0], c[1]) + (0.3 if c[2] else 0), abs(c[0] - cx) + abs(c[1] - cy)))
+    for strict in (True, False):
+        for x, y, a in cands:
+            w, h = (w0, h0) if a == 0 else (h0, w0)
+            bx = (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+            if not (edge[0] < bx[0] and bx[2] < edge[2] and edge[1] < bx[1] and bx[3] < edge[3]):
+                continue
+            if overlaps(bx, own) or any(overlaps(bx, o) for o in texts) or \
+                    (strict and any(overlaps(bx, o) for o in yards)):
+                continue
+            r = pcbnew.BOX2I(P(bx[0], bx[1]), P(w, h))
+            r15 = pcbnew.BOX2I(P(bx[0] - 0.15, bx[1] - 0.15), P(w + 0.3, h + 0.3))
+            r10 = pcbnew.BOX2I(P(bx[0] - 0.1, bx[1] - 0.1), P(w + 0.2, h + 0.2))
+            if any(p.HitTest(r15, False, int((0.5 if not p.GetNetname() else 0) * MM)) for p in pads):
+                continue
+            if any(it.HitTest(r10, False, 0) for it in rf + silk_items):
+                continue
+            t.SetTextAngleDegrees(a)
+            t.SetPosition(P(x, y))
+            return True
+    t.SetVisible(False)
+    return False
 
 def drop_hole_clashes(b, gap=0.5):
     """Delete GND stitching vias whose hole sits within gap of a PTH pad's hole (J2's legs)."""
@@ -521,21 +594,25 @@ def merge_close_vias(b, gap=0.5):
         b.Delete(vias[k])
     return len(gone)
 
-# LR-23: three global fiducials (1 mm copper, 2 mm mask opening).
-FIDUCIALS = {'FID1': (152.6, 116.0), 'FID2': (191.0, 85.4), 'FID3': (243.6, 115.6)}
+# LR-23: three global fiducials (1 mm copper, 2 mm mask opening); FID2 inside the top edge
+# and two on B.Cu for the bottom-side parts (LR2-12, LR2-13).
+FIDUCIALS = {'FID1': (152.6, 116.0, F), 'FID2': (191.0, 86.4, F), 'FID3': (243.6, 115.6, F),
+             'FID4': (152.6, 116.0, B), 'FID5': (228.0, 86.0, B)}
 
 def fiducials(b):
     import os as _os
     lib = _os.path.join(_os.environ.get('KICAD_FOOTPRINT_DIR', '/usr/share/kicad/footprints'), 'Fiducial.pretty')
-    for ref, (x, y) in FIDUCIALS.items():
+    for ref, (x, y, layer) in FIDUCIALS.items():
         if b.FindFootprintByReference(ref):
             continue
         f = pcbnew.FootprintLoad(lib, 'Fiducial_1mm_Mask2mm')
         f.SetFPID(pcbnew.LIB_ID('Fiducial', 'Fiducial_1mm_Mask2mm'))
         f.SetReference(ref)
         f.Reference().SetVisible(False)
-        f.SetPosition(P(x, y))
         b.Add(f)
+        f.SetPosition(P(x, y))
+        if layer == B:
+            f.SetLayerAndFlip(B)
 
 def finish(b):
     silk(b)

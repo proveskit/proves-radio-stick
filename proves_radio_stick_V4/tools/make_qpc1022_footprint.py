@@ -7,9 +7,11 @@ PCB mounting-pattern drawings are vector figures that could not be read from the
 cloud (every fetch returned the notes only), so the grid is still unverified.
 
 The centre paddle is boxed in by pads 2, 4, 6 and 8 with 0.2 mm gaps, so no track
-can reach it. It gets a 0.25/0.15 mm via in pad, filled and capped (JLC POFV),
-which drops it straight onto In1 GND. The board rules allow that one hole through a
-custom rule in v4_rules.py (annular 0.05 mm, hole 0.15 mm, hole clearance 0.17 mm).
+can reach it. It gets a 0.30/0.20 mm via in pad, filled and capped (JLC POFV),
+which drops it straight onto In1 GND (LR2-04: JLC's standard 0.2 mm drill, not the 0.15 mm
+minimum class). Its copper is 0.15 mm and its hole 0.20 mm from pads 2 and 6, so the board
+rules allow it through a custom rule in v4_rules.py (clearance 0.14, hole clearance 0.19,
+annular 0.05 mm).
 
 Plain python: python3 make_qpc1022_footprint.py   (writes ../proves_rf.pretty)
 """
@@ -19,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'proves_rf.pretty', 'Qorvo_QPC1022_LGA-9_1.1x1.5mm.kicad_mod')
 PADS = [('1', -0.4, -0.4), ('2', -0.4, 0), ('3', -0.4, 0.4), ('4', 0, 0.6),
         ('5', 0.4, 0.4), ('6', 0.4, 0), ('7', 0.4, -0.4), ('8', 0, -0.6)]
-VIA_D, VIA_DRILL = 0.25, 0.15
+VIA_D, VIA_DRILL = 0.30, 0.20
 
 def smd(num, x, y, w, h):
     return ('\t(pad "%s" smd roundrect (at %g %g) (size %g %g) (layers "F.Cu" "F.Paste" "F.Mask") '
@@ -30,7 +32,7 @@ def main():
 	(version 20260206)
 	(generator "v4_tools")
 	(layer "F.Cu")
-	(descr "Qorvo QPC1022 SPDT, 9-pad LGA 1.1 x 1.5 x 0.375 mm. Pad grid 0.4 mm, centre GND paddle with a 0.25/0.15 mm via in pad (filled and capped). UNVERIFIED against the Qorvo package drawing: check before order.")
+	(descr "Qorvo QPC1022 SPDT, 9-pad LGA 1.1 x 1.5 x 0.375 mm. Pad grid 0.4 mm, centre GND paddle with a 0.30/0.20 mm via in pad (filled and capped). UNVERIFIED against the Qorvo package drawing: check before order.")
 	(tags "QPC1022 LGA")
 	(attr smd)
 	(property "Reference" "REF**" (at 0 -1.6 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))

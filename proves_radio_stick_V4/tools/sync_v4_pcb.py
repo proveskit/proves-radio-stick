@@ -48,7 +48,7 @@ def load(fpid):
     return f
 
 # ------------------------------------------------------------------ footprints
-KEEP_UNLISTED = ('G***', 'H1', 'H2', 'H3', 'H4', 'FID1', 'FID2', 'FID3')
+KEEP_UNLISTED = ('G***', 'H1', 'H2', 'H3', 'H4', 'FID1', 'FID2', 'FID3', 'FID4', 'FID5')
 RELOAD = {c['fp'] for c in comps.values() if c['fp'].startswith('proves_rf:')}   # project footprints the tools regenerate
 have = {f.GetReference(): f for f in b.GetFootprints()}
 fresh = {ref: load(c['fp']) for ref, c in comps.items()

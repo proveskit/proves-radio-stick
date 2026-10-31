@@ -10,6 +10,10 @@
   microstrip reference, and In2 sits behind it.
 - B.Cu rule area over the same square: no tracks, no footprints (R14).
 - U502's GND pins and EP connect solid, without thermal reliefs (R14).
+- LR2-05: an 8 x 8 mm B.Mask opening under U502, inside that rule area, bares the
+  solid B.Cu GND for a gap pad or a stick-on heatsink.
+- LR2-01: In2 rule area (no tracks) over the Y101/Y102 courtyards + 1 mm, so no
+  route cuts V3's In2 GND guard under the MCU crystals again.
 
 KiCad 10 python, idempotent: python3 v4_zones.py
 """
@@ -21,6 +25,8 @@ PCB = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_pcb')
 MM = 1e6
 BOARD = (151.1, 84.3, 245.5, 117.19)
 PA_SQUARE = (183.0, 89.5, 193.0, 99.5)
+PA_WINDOW = 8.0          # B.Mask opening edge, mm, centred on U502
+XTALS = ('Y101', 'Y102')
 
 def P(x, y): return pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 
@@ -48,18 +54,35 @@ def pour(b, net, layer, box, prio, name):
     b.Add(z)
     return z
 
-def keepout(b, layer, box, name):
+def keepout(b, layer, box, name, footprints=True):
     z = pcbnew.ZONE(b)
     z.SetIsRuleArea(True)
     z.SetLayer(layer)
     z.SetDoNotAllowTracks(True)
-    z.SetDoNotAllowFootprints(True)
+    z.SetDoNotAllowFootprints(footprints)
     z.SetDoNotAllowVias(False)
     z.SetDoNotAllowPads(False)
     z.SetDoNotAllowZoneFills(False)
     z.SetZoneName(name)
     outline(z, box)
     b.Add(z)
+
+def xtal_box(b):
+    boxes = [b.FindFootprintByReference(r).GetCourtyard(pcbnew.B_CrtYd).BBox() for r in XTALS]
+    return (min(c.GetLeft() for c in boxes) / MM - 1, min(c.GetTop() for c in boxes) / MM - 1,
+            max(c.GetRight() for c in boxes) / MM + 1, max(c.GetBottom() for c in boxes) / MM + 1)
+
+def mask_window(b):
+    for d in list(b.GetDrawings()):
+        if d.GetLayer() == pcbnew.B_Mask and d.GetClass() == 'PCB_SHAPE':
+            b.Delete(d)
+    c = b.FindFootprintByReference('U502').GetPosition()
+    h = PA_WINDOW / 2
+    r = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_RECT)
+    r.SetLayer(pcbnew.B_Mask)
+    r.SetStart(P(c.x / MM - h, c.y / MM - h)); r.SetEnd(P(c.x / MM + h, c.y / MM + h))
+    r.SetFilled(True); r.SetWidth(0)
+    b.Add(r)
 
 def main():
     b = pcbnew.LoadBoard(PCB)
@@ -74,6 +97,8 @@ def main():
     pour(b, 'GND', pcbnew.B_Cu, BOARD, 0, 'v4_gnd_bottom')
     pour(b, 'GND', pcbnew.In2_Cu, PA_SQUARE, 5, 'v4_gnd_in2_pa')
     keepout(b, pcbnew.B_Cu, PA_SQUARE, 'v4_pa_square')
+    keepout(b, pcbnew.In2_Cu, xtal_box(b), 'v4_in2_xtal', footprints=False)
+    mask_window(b)
     pa = b.FindFootprintByReference('U502')
     for p in pa.Pads():
         if p.GetNetname() == 'GND':
