@@ -39,11 +39,17 @@ def P(x, y): return pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 
 PLANES = {'GND': pcbnew.In1_Cu, '+3V3': pcbnew.In2_Cu}
 # Wider than the netclass: VR_PA per review R4, SIMO switch nodes, PA bias feed.
-WIDTH = {'/RF/LR_VR_PA': 0.4, '/RF/LR_LXA': 0.3, '/RF/LR_LXB': 0.3, '/RF/PA_VCC': 0.4}
+WIDTH = {'/RF/LR_VR_PA': 0.4, '/RF/LR_LXA': 0.3, '/RF/LR_LXB': 0.3, '/RF/PA_VCC': 0.4,
+         '/RF/LR_VDCC': 0.4, '/RF/LR_VPAX': 0.4}
+# LR-11: the SIMO outputs run on In2 (the +3V3 plane refills round them) instead of long thin
+# B.Cu, and keep 1 mm from the 32 MHz reference on F.Cu.
+NET_LAYERS = {'/RF/LR_VDCC': (pcbnew.F_Cu, pcbnew.In2_Cu), '/RF/LR_VPAX': (pcbnew.F_Cu, pcbnew.In2_Cu)}
+QUIET = {'/RF/TCXO_OUT': 1.0, '/RF/LR_XTA': 1.0}
 
 def route(b, net, a, z, width, ignore=()):
     """Path from a to z, or from a to a via onto net's plane when z is None."""
     to_plane = z is None
+    layers = NET_LAYERS.get(net, LAYERS)
     if to_plane:
         z = (a[0], a[1], '*')
     (ax, ay, al), (zx, zy, zl) = a, z
@@ -83,6 +89,8 @@ def route(b, net, a, z, width, ignore=()):
     pad = 1.0                       # largest r + extra used below
     for o in others:
         extra = max(CLASS_CLR.get(o.GetNetClassName(), CLR), own) - CLR
+        if net in NET_LAYERS and o.GetNetname() in QUIET:
+            extra = QUIET[o.GetNetname()] - CLR
         bb = o.GetBoundingBox()
         bx0, by0 = bb.GetLeft() / MM - pad - extra, bb.GetTop() / MM - pad - extra
         bx1, by1 = bb.GetRight() / MM + pad + extra, bb.GetBottom() / MM + pad + extra
@@ -118,7 +126,7 @@ def route(b, net, a, z, width, ignore=()):
     def track_ok(i, j, li):
         k = (i, j, li)
         if k not in free:
-            free[k] = not hit(x0 + i * G, y0 + j * G, LAYERS[li], width / 2 + CLR)
+            free[k] = not hit(x0 + i * G, y0 + j * G, layers[li], width / 2 + CLR)
         return free[k]
     vfree = {}
     def via_ok(i, j):
@@ -138,8 +146,9 @@ def route(b, net, a, z, width, ignore=()):
 
     def cell(x, y): return int(round((x - x0) / G)), int(round((y - y0) / G))
     si, sj = cell(ax, ay); gi, gj = cell(zx, zy)
-    starts = [0, 1] if al == '*' else [0 if al == 'F' else 1]
-    goals = {0, 1} if zl == '*' else {0 if zl == 'F' else 1}
+    side = {'F': pcbnew.F_Cu, 'B': pcbnew.B_Cu}
+    on = lambda c: list(range(len(layers))) if c == '*' else [k for k, l in enumerate(layers) if l == side[c]]
+    starts, goals = on(al), set(on(zl))
     # Cells inside the end pads themselves skip the clearance test (the pad is ours).
     def end_pad(x, y):
         return [p for f in b.GetFootprints() for p in f.Pads()
@@ -175,7 +184,7 @@ def route(b, net, a, z, width, ignore=()):
         k = F_COST if l == 0 and net not in PLANES and RF_SECTION[0] <= fx <= RF_SECTION[2] and \
             RF_SECTION[1] <= fy <= RF_SECTION[3] else 1.0
         nbrs = [(i + di, j + dj, l, w * k) for di, dj, w in steps]
-        nbrs.append((i, j, 1 - l, 12.0))
+        nbrs += [(i, j, nl, 12.0) for nl in range(len(layers)) if nl != l]
         for ni, nj, nl, w in nbrs:
             if not (0 <= ni < nx and 0 <= nj < ny):
                 continue
@@ -201,11 +210,12 @@ def route(b, net, a, z, width, ignore=()):
     pts = [(x0 + i * G, y0 + j * G, l) for i, j, l in path]
     if to_plane:
         x, y, l = pts[-1]
-        pts.append((x, y, 1 - l))     # the via onto the plane
+        pts.append((x, y, (l + 1) % len(layers)))     # the via onto the plane
     return pts
 
 def commit(b, net, path, width, made=None):
     ni = b.FindNet(net)
+    layers = NET_LAYERS.get(net, LAYERS)
     made = [] if made is None else made
     # Collapse runs that keep the same direction and layer into single segments.
     pts = [path[0]]
@@ -223,7 +233,7 @@ def commit(b, net, path, width, made=None):
         elif (xa, ya) != (xb, yb):
             t = pcbnew.PCB_TRACK(b)
             t.SetStart(P(xa, ya)); t.SetEnd(P(xb, yb)); t.SetWidth(int(width * MM))
-            t.SetLayer(LAYERS[la]); t.SetNet(ni); b.Add(t); made.append(t)
+            t.SetLayer(layers[la]); t.SetNet(ni); b.Add(t); made.append(t)
     return pts
 
 def end_of(item):
@@ -253,8 +263,8 @@ def drop_dangling(b, drc_path):
 RIP, TRIES = 1.5, 2      # rip-up radius round a failed connection's ends (grows per try), tries
 
 # Long runs that need the free channels before the short hops take them.
-FIRST = ('SPI1_SCK', 'SPI1_MISO', 'SPI1_MOSI', 'SPI1_CS0', 'RF1_IO0', '/RF/LNA_SD', '/RF/LR_VDCC',
-         '/RF/LR_VPAX', 'RF_PWR_EN', 'VBUS')
+FIRST = ('/RF/LR_VR_PA', 'SPI1_MISO', 'SPI1_SCK', 'SPI1_CS0', 'RF_PWR_EN', '/RF/LNA_SD', '/RF/SW_CTRL',
+         'SPI1_MOSI', 'RF1_IO0', 'RF1_IO2', '/RF/LR_VDCC', '/RF/LR_VPAX', 'RF_FWD_DET', 'RF_REF_DET', 'VBUS', 'PA_TEMP')
 
 def escape_ends(b, net, e):
     """e plus every via and track end joined to it by copper of net (a hand-routed escape)."""
@@ -298,7 +308,9 @@ def close_from_drc(path):
         net = u['items'][0]['description'].split('[')[1].split(']')[0]
         if net not in PLANES and a and z:
             # Start from the hand escapes' far ends, the pair closest together.
-            a, z = min(((p, q) for p in escape_ends(b, net, a) for q in escape_ends(b, net, z)),
+            ends = lambda e: [x for x in escape_ends(b, net, e) if net not in NET_LAYERS or x[2] != 'B'
+                              or pcbnew.B_Cu in NET_LAYERS[net]] or [e]
+            a, z = min(((p, q) for p in ends(a) for q in ends(z)),
                        key=lambda pq: ((pq[0][2] != '*') + (pq[1][2] != '*'),
                                       math.hypot(pq[0][0] - pq[1][0], pq[0][1] - pq[1][1])))
         d = math.hypot(a[0] - z[0], a[1] - z[1]) if a and z else 0
@@ -341,7 +353,17 @@ def close_from_drc(path):
         victims = [j for j, items in placed.items() if j[3] != net and ripped.get(j, 0) < TRIES and any(
             any(it.HitTest(P(e[0], e[1]), int(rip * MM)) for e in (a, z)) for it in items)]
         if tries[job] > TRIES or not victims:
-            print(net, 'NO PATH', a, z, flush=True)
+            # Last resort for a signal the outer layers cannot take: In2 as a third layer (inside
+            # the +3V3 plane, which refills round it), as the SIMO outputs use it.
+            NET_LAYERS[net] = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
+            found = route(b, net, a, z, w)
+            if found:
+                placed[job] = []
+                commit(b, net, found, w, placed[job])
+                print(net, 'closed on In2', a, z, flush=True)
+            else:
+                del NET_LAYERS[net]
+                print(net, 'NO PATH', a, z, flush=True)
             continue
         for j in victims:
             ripped[j] = ripped.get(j, 0) + 1
@@ -358,6 +380,9 @@ if __name__ == '__main__':
         sys.exit(0)
     args = sys.argv[1:]
     dry = '--dry' in args
+    if '--in2' in args:
+        NET_LAYERS[args[0]] = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
+        args.remove('--in2')
     ignore = [args[k + 1] for k, v in enumerate(args) if v == '--ignore']
     args = [v for k, v in enumerate(args) if v not in ('--dry', '--ignore') and (k == 0 or args[k - 1] != '--ignore')]
     net = args[0]
@@ -369,7 +394,7 @@ if __name__ == '__main__':
     if not path:
         sys.exit('no path for %s' % net)
     pts = commit(b, net, path, width)
-    print(net, 'path', [(round(x, 2), round(y, 2), 'FB'[l]) for x, y, l in pts])
+    print(net, 'path', [(round(x, 2), round(y, 2), 'FBI'[l]) for x, y, l in pts])
     if dry:
         sys.exit(0)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())

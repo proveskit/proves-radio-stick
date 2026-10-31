@@ -84,7 +84,7 @@ def build():
     s += '\t(attr exclude_from_pos_files exclude_from_bom)\n\t(duplicate_pad_numbers_are_jumpers no)\n'
     s += rect('F.SilkS', -h - 0.2, -h - 0.2, PITCH + h + 0.2, h + 0.2, 0.12)
     s += rect('F.Fab', -h, -h, PITCH + h, h, 0.1)
-    s += rect('F.CrtYd', -h - 0.5, -h - 0.5, PITCH + h + 0.5, h + 0.5, 0.05)
+    s += rect('F.CrtYd', -h - 0.25, -h - 0.25, PITCH + h + 0.25, h + 0.25, 0.05)
     s += text('fp_text', 'ref', '${REFERENCE}', cx, 0, 'F.Fab')
     s += pad('1', 0) + pad('2', PITCH)
     s += '\t(embedded_fonts no)\n)\n'

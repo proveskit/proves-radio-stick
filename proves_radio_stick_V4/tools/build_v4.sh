@@ -18,8 +18,14 @@ $RUN python3 rf_lines.py
 $RUN python3 v4_zones.py
 drc drc0.json
 $RUN python3 route_v4.py prep "$W/drc0.json"
+cp ../proves_radio_stick_V4.kicad_pcb "$W/after_prep.kicad_pcb"
 drc drc1.json
 $RUN python3 route_v4.py close "$W/drc1.json"
+# KiCad's DRC can leave a connection off the unconnected list while stale fills sit on the board
+# (seen once for RF1_RST); a second pass closes whatever the refilled board still lists.
+drc drc2.json
+$RUN python3 route_v4.py close "$W/drc2.json"
+cp ../proves_radio_stick_V4.kicad_pcb "$W/after_close.kicad_pcb"
 $RUN python3 route_v4.py finish
 drc drc.json
 python3 - "$W/drc.json" <<'PY'

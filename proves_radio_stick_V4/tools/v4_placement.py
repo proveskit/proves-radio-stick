@@ -42,8 +42,9 @@ PLACE = {
     'C502': (209.15, 91.00, 90, 'F'),
     'FB501': (210.25, 91.00, 90, 'F'),
     # VDCC1 / VPAX1 (pins 12/13, right side) and their beads
-    'C506': (211.00, 95.20, 0, 'B'),     # VPAX1, via beside pin 13
-    'C504': (211.00, 96.40, 0, 'B'),     # VDCC1, via beside pin 12
+    # B.Cu under the pin ends, GND pad west and strapped to U501's B.Cu EP pad (LR-01b)
+    'C506': (208.95, 94.75, 180, 'B'),   # VPAX1, via (210.10, 94.85) at its east pad
+    'C504': (208.95, 96.00, 180, 'B'),   # VDCC1, via (209.40, 95.45) at its east pad
     'FB503': (211.70, 96.40, 90, 'F'),
     'FB502': (211.70, 98.50, 90, 'F'),
     # VDCC (pin 26) and VPAX (pin 2) caps on B.Cu next to their pins
@@ -69,9 +70,10 @@ PLACE = {
     'C514': (195.90, 92.60, 90, 'F'),      # parallel to L504
     'C515': (198.10, 91.30, 90, 'F'),      # TXM3 shunt
     'L505': (197.00, 90.60, 90, 'F'),      # TXM3 -> LR_TX_OUT
-    'TP501': (197.00, FOLD_Y, 0, 'F'),     # LR_TX_OUT probe, on the line
-    'C516': (197.00, 86.25, 90, 'F'),      # DNP shunt
-    'R510': (199.05, FOLD_Y, 0, 'F'),      # pad shunt
+    # Probe pads: pad 1 on the line, GND pad 2 2.0 mm away on the pour beside it.
+    'TP501': (197.00, FOLD_Y, 90, 'F'),    # LR_TX_OUT probe at the tee, GND pad up
+    'C516': (198.30, 86.85, 90, 'F'),      # DNP shunt, off the R510 branch (TP501's GND pad sits above the tee)
+    'R510': (199.35, FOLD_Y, 0, 'F'),      # pad shunt (clear of TP501's GND pad)
     'R511': (194.98, FOLD_Y, 180, 'F'),    # pad series
     'R512': (194.47, 86.25, 90, 'F'),      # pad shunt
 
@@ -79,7 +81,7 @@ PLACE = {
     'C517': (193.00, FOLD_Y, 180, 'F'),
     'C518': (190.00, FOLD_Y, 180, 'F'),    # DNP shunt at the corner
     'L506': (191.65, 90.35, 270, 'F'),     # 0R, going down
-    'TP502': (191.65, 92.95, 0, 'F'),
+    'TP502': (191.65, 92.95, 0, 'F'),      # GND pad right
     'C519': (192.90, 94.60, 0, 'F'),       # DNP shunt
     'C520': (191.40, 96.55, 270, 'F'),     # Vbias pin 1 decoupling
 
@@ -92,7 +94,7 @@ PLACE = {
     'C521': (184.00, 88.35, 0, 'F'),
     'C522': (184.00, 87.25, 0, 'F'),
     'C523': (184.30, 85.70, 0, 'F'),       # 10 uF 0805
-    'C529': (187.90, 85.70, 180, 'F'),     # 22 uF 0805 (LS-13)
+    'C529': (186.20, 86.05, 90, 'B'),      # 22 uF 0805 (LS-13) on the B.Cu PA_VCC run, off the LR-12 via row
 
     # ---- D4: PA bias and temperature ----
     'R515': (186.00, 98.30, 0, 'F'),
@@ -103,7 +105,7 @@ PLACE = {
     # ---- D5/D6: PA output U-fold, C525 at 10 mm, C526/TP503/C527 ----
     'C525': (179.90, 99.90, 270, 'F'),
     'C526': (178.40, TX_Y, 180, 'F'),
-    'TP503': (176.00, TX_Y, 0, 'F'),
+    'TP503': (176.00, TX_Y, 90, 'F'),      # GND pad up
     'C527': (176.00, 96.60, 270, 'F'),     # DNP shunt
 
     # ---- E1: coupler (pin 1 in at y 94.5, pin 4 out at y 92.52) ----
@@ -134,11 +136,11 @@ PLACE = {
     'C538': (169.00, 96.00, 0, 'F'),       # VDD pin 7
     'C540': (167.90, 97.30, 0, 'F'),       # EN
     'C539': (166.35, 96.40, 270, 'F'),     # CTRL
-    'TP504': (168.00, 90.60, 0, 'F'),      # on the ANT drop
+    'TP504': (168.00, 90.60, 0, 'F'),      # on the ANT drop, GND pad right
     'C541': (167.00, 92.60, 180, 'F'),
     'L508': (166.62, LPF_Y, 180, 'F'),
     'C542': (164.60, 90.35, 270, 'F'),
-    'L509': (162.65, LPF_Y, 180, 'F'),     # 1.52 mm pad gap to L508 (R18)
+    'L509': (162.65, LPF_Y, 180, 'F'),     # 1.52 mm pad gap to L508 (R18); L2's courtyard stops it moving west
     'C543': (160.32, 90.35, 270, 'F'),
 
     # ---- G1: RX column ----
@@ -149,10 +151,9 @@ PLACE = {
     'C545': (166.95, 106.15, 270, 'F'),
     'C546': (168.00, 106.15, 270, 'F'),
     'C547': (RX_X, 107.00, 270, 'F'),
-    'R530': (160.20, 104.60, 270, 'F'),    # DNP LNA bypass (see report: delete)
     'R531': (158.40, 105.40, 90, 'F'),
     'R532': (158.40, 107.40, 90, 'F'),
-    'TP505': (164.60, LANE_Y, 0, 'F'),
+    'TP505': (164.60, LANE_Y, 270, 'F'),   # GND pad down
     # G2: RX lane
     'FL502': (178.50, 105.25, 0, 'F'),     # DNP spare SAW above the lane
     'R533': (178.50, LANE_Y, 0, 'F'),      # 0R on the lane
@@ -160,7 +161,7 @@ PLACE = {
     'R535': (181.50, LANE_Y, 0, 'F'),
     'R536': (183.00, 109.30, 270, 'F'),
     # G3: RX rise
-    'TP506': (RISE_X, 102.00, 0, 'F'),
+    'TP506': (RISE_X, 102.00, 180, 'F'),   # GND pad left
     'C548': (RISE_X, 97.60, 90, 'F'),
     'C549': (199.80, 96.55, 270, 'F'),
     'L511': (201.53, 95.55, 0, 'F'),       # 0.44 mm from the RFI pin tip

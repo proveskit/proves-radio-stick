@@ -4,3 +4,14 @@
   (layer outer)
   (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
   (constraint clearance (min 0.5mm)))
+
+# Layout review LR-06: the QPC1022 centre paddle takes a 0.25/0.15 mm via in pad
+# (filled and capped); it sits 0.175 mm from the neighbouring pads.
+(rule "QPC1022 paddle via clearance"
+  (condition "A.Parent == 'U507' && B.Parent == 'U507'")
+  (constraint clearance (min 0.17mm))
+  (constraint hole_clearance (min 0.17mm)))
+(rule "QPC1022 paddle via size"
+  (condition "A.Parent == 'U507'")
+  (constraint annular_width (min 0.05mm))
+  (constraint hole_size (min 0.15mm)))

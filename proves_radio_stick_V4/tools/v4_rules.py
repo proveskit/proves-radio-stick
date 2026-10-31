@@ -5,7 +5,8 @@ The RF netclass used to carry the 0.5 mm pour clearance as its general
 clearance, which also applied pad-to-pad inside 0402 parts (0.4 mm gap), the
 QFN pins (0.25 mm) and the QPC1022 (0.2 mm). The netclass now has 0.2 mm, and
 a custom rule keeps copper pours 0.5 mm from RF copper (review section 4).
-Also adds the detector pad nets LS-06 listed to the RF class.
+Also adds the detector pad nets LS-06 listed to the RF class, and lets the QPC1022
+paddle via (LR-06) through.
 
 Plain python, idempotent: python3 v4_rules.py
 """
@@ -22,6 +23,17 @@ RULES = '''(version 1)
   (layer outer)
   (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
   (constraint clearance (min 0.5mm)))
+
+# Layout review LR-06: the QPC1022 centre paddle takes a 0.25/0.15 mm via in pad
+# (filled and capped); it sits 0.175 mm from the neighbouring pads.
+(rule "QPC1022 paddle via clearance"
+  (condition "A.Parent == 'U507' && B.Parent == 'U507'")
+  (constraint clearance (min 0.17mm))
+  (constraint hole_clearance (min 0.17mm)))
+(rule "QPC1022 paddle via size"
+  (condition "A.Parent == 'U507'")
+  (constraint annular_width (min 0.05mm))
+  (constraint hole_size (min 0.15mm)))
 '''
 
 pro = json.load(open(PRO))

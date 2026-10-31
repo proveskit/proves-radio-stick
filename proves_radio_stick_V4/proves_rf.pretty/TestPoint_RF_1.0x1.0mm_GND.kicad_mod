@@ -76,8 +76,8 @@
 		(uuid "a09d65db-7f1d-5600-80da-23275e483649")
 	)
 	(fp_rect
-		(start -1 -1)
-		(end 3 1)
+		(start -0.75 -0.75)
+		(end 2.75 0.75)
 		(stroke
 			(width 0.05)
 			(type solid)

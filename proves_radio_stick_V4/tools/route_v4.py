@@ -25,11 +25,14 @@ def pad_xy(b, ref, num):
     return p.GetX() / MM, p.GetY() / MM
 
 def track(b, net, layer, w, pts):
+    made = []
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         t = pcbnew.PCB_TRACK(b)
         t.SetStart(P(x0, y0)); t.SetEnd(P(x1, y1))
         t.SetLayer(layer); t.SetWidth(int(w * MM)); t.SetNet(b.FindNet(net)); t.SetLocked(True)
         b.Add(t)
+        made.append(t)
+    return made
 
 def via(b, net, x, y, d=0.6, drill=0.3):
     v = pcbnew.PCB_VIA(b)
@@ -65,10 +68,7 @@ def pa_vcc(b):
     for ref in ('C524', 'C521', 'C522', 'C523'):
         x, y = pad_xy(b, ref, '1')
         track(b, PA, pcbnew.F_Cu, 0.5, [(x, y), (183.45, y)])
-    # C529 22 uF: its own via onto the B.Cu run.
-    x, y = pad_xy(b, 'C529', '1')
-    via(b, PA, x, 87.0)
-    track(b, PA, pcbnew.F_Cu, 0.8, [(x, y), (x, 87.0)])
+    # C529 22 uF sits on B.Cu with its PA_VCC pad centred on the y 87.0 run (LR-12 moved it off F.Cu).
     # Vbias pin 1 and C520 from a via on the B.Cu run (outside the PA square).
     px, py = pad_xy(b, 'U502', '1')
     via(b, PA, 194.2, py)
@@ -98,16 +98,21 @@ HAND = [
     ('+3V3', F, 0.2, [(175.762, 85.55), (175.762, 84.9), (178.75, 84.9), (179.32, 85.55), (179.32, 86.65)]),
     ('/RF/REV_VOUT', F, 0.2, [(177.438, 85.55), (178.15, 85.55), (178.6, 86.0), (178.6, 87.3), (179.05, 87.75),
                               (179.29, 87.75)]),
-    # LR2021 right-side pins: VPAX1/VDCC1 drop to B.Cu caps, LNA_SD/RF_LR_TX escape below them.
+    # LR2021 right-side pins: VPAX1/VDCC1 drop to B.Cu caps under the pin ends, whose GND
+    # pads strap west onto U501's B.Cu EP pad (LR-01b); LNA_SD/RF_LR_TX escape below them.
     ('/RF/LR_VPAX1', F, 0.2, [(208.05, 94.75), (210.1, 94.75), (210.1, 94.85)]),
     ('/RF/LR_VDCC1', F, 0.2, [(208.05, 95.25), (209.4, 95.25), (209.4, 95.45)]),
-    ('/RF/LR_VPAX1', B, 0.25, [(210.1, 94.85), (210.52, 95.2)]),
-    ('/RF/LR_VDCC1', B, 0.25, [(209.4, 95.45), (209.9, 96.4), (210.52, 96.4)]),
-    ('/RF/LNA_SD', F, 0.2, [(208.05, 95.75), (208.9, 95.75), (209.3, 96.15), (209.3, 96.45)]),
+    ('/RF/LR_VPAX1', B, 0.25, [(210.1, 94.85), (209.43, 94.75)]),
+    ('/RF/LR_VDCC1', B, 0.25, [(209.4, 95.45), (209.43, 96.0)]),
+    ('GND', B, 0.3, [(208.47, 94.75), (207.3, 94.75)]),
+    ('GND', B, 0.3, [(208.47, 96.0), (207.3, 96.0)]),
+    ('/RF/LNA_SD', F, 0.2, [(208.05, 95.75), (209.0, 95.75), (209.9, 96.65), (209.9, 96.75)]),
     ('/RF/RF_LR_TX', F, 0.2, [(208.05, 96.25), (208.75, 96.25), (208.75, 97.3)]),
-    # PA bias resistor R514 from the Vbias feed, round C520's GND pad and under R514.
-    ('/RF/PA_VCC', F, 0.3, [(190.7, 96.0), (190.7, 97.5), (191.0, 97.8), (191.0, 98.9), (190.6, 99.3),
-                            (188.38, 99.3), (188.38, 98.3)]),
+    # PA bias: R514 from the Vbias feed above it, IREF down the left of the PA, IREF_M under both
+    # resistors. Laid before the GND via ring so the ring leaves them a channel.
+    ('/RF/PA_VCC', F, 0.25, [(190.7, 96.0), (190.7, 97.2), (190.4, 97.5), (188.375, 97.5), (188.375, 98.3)]),
+    ('/RF/PA_IREF', F, 0.2, [(186.037, 96.0), (185.7, 96.0), (185.7, 97.2), (186.825, 98.3)]),
+    ('/RF/PA_IREF_M', F, 0.2, [(185.175, 98.3), (185.175, 99.15), (190.025, 99.15), (190.025, 98.3)]),
     # REV detector GND: pins 2 and 5 meet at a via under U506; R524 to the fence via beside it.
     ('GND', F, 0.2, [(175.762, 86.2), (177.438, 86.2)]),
     ('GND', F, 0.25, [(174.5, 85.09), (173.03, 85.57)]),
@@ -140,19 +145,45 @@ HAND = [
     # QPC1022 DC pins to their caps (R17); GND corner pads to their own vias.
     ('+3V3', F, 0.15, [(168.4, 94.9), (168.45, 95.4), (168.52, 96.0)]),
     ('/RF/SW_CTRL', F, 0.15, [(167.6, 94.9), (167.6, 95.35), (166.35, 95.35), (166.35, 95.92)]),
-    ('/RF/SW_EN', F, 0.15, [(168.0, 94.9), (168.0, 96.7), (167.6, 97.1), (167.42, 97.3)]),
+    ('/RF/SW_CTRL', F, 0.2, [(166.35, 95.92), (165.65, 95.92)]),      # LR-04: via west of C539
+    ('/RF/SW_EN', F, 0.15, [(168.0, 94.97), (168.0, 96.7), (167.6, 97.1), (167.42, 97.3)]),
     ('GND', F, 0.15, [(168.4, 94.1), (168.65, 93.55), (168.65, 93.3)]),
     ('GND', F, 0.15, [(167.6, 94.1), (167.35, 93.6), (167.35, 93.45)]),
+    # MCU-end escapes for SPI1 SCK (pin 30) and MISO (pin 31), as V3 had them: the maze then starts
+    # from their vias instead of fighting for the 0.5 mm pin pitch (LR-02).
+    ('SPI1_SCK', F, 0.2, [(218.2, 106.525), (218.2, 107.576), (218.468, 107.844), (218.468, 108.579),
+                          (217.766, 109.28), (216.151, 109.28)]),
+    ('SPI1_MISO', F, 0.2, [(218.7, 106.525), (218.7, 107.543), (219.026, 107.869), (219.026, 108.203)]),
+    # MCU-end escapes for RF1_RST (pin 2, to R5 on B.Cu) and RF1_IO1 (pin 95), as V3 routed them.
+    ('RF1_RST', F, 0.2, [(214.525, 93.35), (214.434, 93.441), (213.35, 93.441), (212.966, 93.825)]),
+    ('RF1_RST', B, 0.2, [(212.966, 93.825), (212.806, 93.985), (211.275, 93.985), (210.69, 93.4)]),
+    # MCU VSS pin 99: the IO1 escape and two +3V3 vias box its pour in, so it gets its own via.
+    ('GND', F, 0.25, [(216.7, 90.6), (216.7, 90.2)]),
+    ('RF1_IO1', F, 0.2, [(218.7, 91.175), (218.7, 90.37), (218.402, 90.072), (217.806, 90.072), (217.502, 89.769),
+                         (217.502, 88.088), (216.961, 87.547)]),
+    # PA_TEMP (pin 26, new in V4): V3's pin 27 GND fan-out fills the outside of the pin, so it
+    # escapes inward to a via between the +3V3 diagonal on F.Cu and the SPI fan on B.Cu.
+    ('PA_TEMP', F, 0.2, [(216.2, 106.0), (216.2, 105.53), (216.5, 105.23)]),
     # R14/R15 (LS-10, moved to x >= 210 on B.Cu) back onto V3's +3V3 stub.
     ('+3V3', B, 0.25, [(210.6, 89.31), (212.6, 89.31)]),
     ('+3V3', F, 0.25, [(212.6, 89.31), (213.45, 89.32)]),
 ]
 HAND_VIAS = [('/RF/LR_VDCC', 202.32, 93.75), ('+3V3', 178.75, 84.9), ('GND', 168.65, 93.3),
-             ('/RF/LR_VPAX1', 210.1, 94.85), ('/RF/LR_VDCC1', 209.4, 95.45), ('/RF/LNA_SD', 209.3, 96.45),
+             ('/RF/LR_VPAX1', 210.1, 94.85), ('/RF/LR_VDCC1', 209.4, 95.45), ('/RF/LNA_SD', 209.9, 96.75), ('/RF/SW_CTRL', 165.65, 95.92),
              ('/RF/RF_LR_TX', 208.75, 97.3), ('GND', 176.6, 86.2), ('+3V3', 168.95, 95.25), ('+3V3', 212.35, 93.4), ('RF_FWD_DET', 230.95, 101.3), ('RF_REF_DET', 231.1, 100.5),
              ('GND', 228.2, 100.775), ('GND', 200.0, 113.8), ('/RF/LR_VPAX', 204.85, 98.25), ('/RF/TCXO_VCC', 207.6, 100.95), ('/RF/TCXO_VCC', 206.9, 102.55),
              ('/RF/LNA_SD_R', 161.45, 106.15), ('/RF/LNA_SD_R', 158.4, 104.25),
-             ('GND', 167.35, 93.45), ('+3V3', 212.6, 89.31)]
+             ('GND', 167.35, 93.45), ('+3V3', 212.6, 89.31), ('SPI1_SCK', 216.151, 109.28),
+             ('SPI1_MISO', 219.026, 108.203), ('RF1_RST', 212.966, 93.825), ('GND', 216.7, 90.2), ('RF1_IO1', 216.961, 87.547),
+             ('PA_TEMP', 216.5, 105.23)]
+
+# The 470R rows' MCU side (LR-02): every pad 1 drops to its own via above the rows, lower-row
+# nets up the channels between the upper-row parts to y 87.35, upper-row nets to y 86.6.
+ROW_VIAS = [('SPI1_CS0', 203.25, 90.09, 87.35), ('SPI1_MOSI', 204.5, 90.09, 87.35), ('RF1_RST', 205.75, 90.09, 87.35),
+            ('RF1_IO2', 207.0, 90.09, 87.35), ('RF1_IO0', 202.6, 88.09, 86.6), ('SPI1_SCK', 203.875, 88.09, 86.6),
+            ('SPI1_MISO', 205.125, 88.09, 86.6), ('RF1_IO1', 206.375, 88.09, 86.6)]
+HAND += [(net, F, 0.2, [(x, y0), (x, y1)]) for net, x, y0, y1 in ROW_VIAS]
+HAND_VIAS += [(net, x, y1) for net, x, y0, y1 in ROW_VIAS]
 
 def ep_ties(b):
     """GND pins on the RF sides of U501/U502 tied straight into the exposed pad (the RF pour
@@ -181,6 +212,166 @@ def hand(b):
         via(b, net, x, y, 0.46, 0.2)
     ep_ties(b)
 
+# GND vias placed before the maze router, so it routes round them (layout review LR-05,
+# LR-07, LR-08, LR-09, LR-12). ref -> furthest via centre from the GND pad centre, mm; every
+# other GND pad in the RF half gets one within 0.8 mm (the fine-pitch ICs use their EP vias).
+PAD_VIAS = {r: 0.5 for r in (
+    'C501 C502 C503 C505 C507 C508 C509 C510 C513 C515 C518 C519 C520 C521 C522 C523 C524 C525 '
+    'C527 C529 C532 C533 C536 C537 C538 C539 C540 C545 C546 C549 C561 C565 C566 R510 R512 R516 '
+    'R518 R519 R521 R523 R524 R534 R536 L2 Y501 U505 U506 FL501 FL502').split()}
+PAD_VIAS.update({'C541': 0.3, 'C542': 0.3, 'C543': 0.3})          # LPF shunts (R18)
+PAD_VIAS.update({'TP50%d' % i: 0.9 for i in range(1, 7)})         # probe GND pads
+SECOND_VIA = {'C541': 0.6, 'C542': 0.6, 'C543': 0.6, 'C524': 0.7, 'C525': 0.7}
+PA_RING_N = 16         # R14: >= 10 GND vias within 1.5 mm of the body
+ROW = (188.0, [85.0, 86.0, 88.0, 89.0, 90.0, 91.0, 92.0])          # LR-12, clear of the y 87 PA_VCC run
+EDGE = (151.1, 84.3, 212.6, 117.19)                                 # RF half of the outline
+EDGE_IN, EDGE_PITCH, EDGE_TOP_END = 0.8, 2.5, 200.0
+
+class Space:
+    """Other-net copper and every hole, bucketed by 1 mm, for legal via sites."""
+    def __init__(self, b):
+        self.b = b
+        e = b.GetBoardEdgesBoundingBox()
+        self.edge = (e.GetLeft() / MM, e.GetTop() / MM, e.GetRight() / MM, e.GetBottom() / MM)
+        self.grid = {}
+        self.net = 'GND'
+        for it in list(b.GetTracks()) + [p for f in b.GetFootprints() for p in f.Pads()]:
+            self.add(it)
+        ns = b.GetDesignSettings().m_NetSettings
+        self.clr = {}
+        self.clearance = lambda nc: self.clr.setdefault(nc, ns.GetNetClassByName(nc).GetClearance() / MM + 0.01)
+        self.keepouts = [z for z in list(b.Zones()) + [z for f in b.GetFootprints() for z in f.Zones()]
+                         if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
+
+    def add(self, it):
+        bb = it.GetBoundingBox()
+        for i in range(int(bb.GetLeft() / MM - 1.2), int(bb.GetRight() / MM + 1.2) + 1):
+            for j in range(int(bb.GetTop() / MM - 1.2), int(bb.GetBottom() / MM + 1.2) + 1):
+                self.grid.setdefault((i, j), []).append(it)
+
+    def free(self, x, y, d, drill, own=None):
+        r = d / 2
+        if not (self.edge[0] + r + 0.3 < x < self.edge[2] - r - 0.3 and self.edge[1] + r + 0.3 < y < self.edge[3] - r - 0.3):
+            return False
+        pt = P(x, y)
+        if any(z.Outline().Collide(pt, int(r * MM)) for z in self.keepouts):
+            return False
+        for it in self.grid.get((int(x), int(y)), ()):
+            is_via = it.Type() == pcbnew.PCB_VIA_T
+            hole = it.GetDrill() if is_via else (it.GetDrillSize().x if it.Type() == pcbnew.PCB_PAD_T else 0)
+            if hole and math.hypot(it.GetX() / MM - x, it.GetY() / MM - y) < (drill + hole / MM) / 2 + 0.5:
+                return False
+            if it.GetNetname() == self.net:
+                if it.Type() == pcbnew.PCB_PAD_T and not hole and (own is None or id_(it) != id_(own)) \
+                        and it.HitTest(pt, int(r * MM)):
+                    return False          # no via in another part's pad
+                continue
+            clr = 1.0 if it.GetNetname() == '' else max(0.16, self.clearance(it.GetNetClassName()))
+            if it.HitTest(pt, int((r + clr) * MM)):      # no-net pads are fiducials: keep their mask clear
+                return False
+        return True
+
+    def put(self, x, y, d=0.46, drill=0.2, net='GND'):
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(P(x, y)); v.SetWidth(int(d * MM)); v.SetDrill(int(drill * MM))
+        v.SetNet(self.b.FindNet(net)); v.SetLocked(True)
+        self.b.Add(v)
+        self.add(v)
+        return v
+
+def pad_via(sp, f, p, reach):
+    """A via of p's net within reach of pad p's centre, as far out from the part as the reach allows."""
+    net = sp.net = p.GetNetname()
+    cx, cy = p.GetX() / MM, p.GetY() / MM
+    ux, uy = cx - f.GetX() / MM, cy - f.GetY() / MM
+    n = math.hypot(ux, uy) or 1.0
+    tx, ty = cx + ux / n * reach * 0.8, cy + uy / n * reach * 0.8
+    k = int(reach / 0.05)
+    cands = [(cx + i * 0.05, cy + j * 0.05) for i in range(-k, k + 1) for j in range(-k, k + 1)
+             if math.hypot(i, j) * 0.05 <= reach]
+    cands.sort(key=lambda c: math.hypot(c[0] - tx, c[1] - ty))
+    spot = next((c for c in cands if sp.free(c[0], c[1], 0.46, 0.2, own=p)), None)
+    if spot:
+        sp.put(*spot, net=net)
+        if not p.HitTest(P(*spot), int(0.23 * MM)):
+            layer = F if p.IsOnLayer(F) else B
+            for t in track(sp.b, net, layer, 0.3, [spot, (cx, cy)]):
+                sp.add(t)
+    return spot
+
+def plane_vias(b, sp):
+    """+3V3 pads in the RF half without a hand track get their In2 via before the GND vias
+    take the room (the maze's plane ties come last)."""
+    tracks = [t for t in b.GetTracks() if t.GetNetname() == '+3V3' and t.Type() == pcbnew.PCB_TRACE_T]
+    n = 0
+    for f in b.GetFootprints():
+        if f.GetX() / MM > EDGE[2] or f.GetReference() in ('U501', 'U502', 'U507', 'U508'):
+            continue
+        for p in f.Pads():
+            if p.GetNetname() != '+3V3' or p.GetDrillSize().x or \
+                    any(p.HitTest(t.GetStart(), 0) or p.HitTest(t.GetEnd(), 0) for t in tracks):
+                continue
+            n += bool(pad_via(sp, f, p, 0.8) or pad_via(sp, f, p, 1.2))
+    return n
+
+def gnd_vias(b):
+    sp = Space(b)
+    print('+3V3 pad vias', plane_vias(b, sp))
+    placed, missed = 0, []
+    reaches = {f.GetReference(): PAD_VIAS.get(f.GetReference(), 0.8) for f in b.GetFootprints()
+               if f.GetX() / MM < EDGE[2] and f.GetReference() not in ('U501', 'U502', 'U507', 'U508')
+               and any(p.GetNetname() == 'GND' for p in f.Pads())}
+    for ref, reach in sorted(reaches.items(), key=lambda kv: kv[1]):
+        f = b.FindFootprintByReference(ref)
+        for p in f.Pads():
+            if p.GetNetname() != 'GND' or p.GetDrillSize().x or p.GetSize().x * p.GetSize().y > 2.5 * MM * MM:
+                continue      # exposed pads have their own via fields
+            p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            got = pad_via(sp, f, p, reach) or pad_via(sp, f, p, reach + 0.4)
+            placed += bool(got)
+            if not got and ref in PAD_VIAS:
+                missed.append('%s.%s' % (ref, p.GetNumber()))
+            if got and ref in SECOND_VIA:
+                placed += bool(pad_via(sp, f, p, SECOND_VIA[ref]))
+    # PA ring: 0.6/0.3 vias where they fit, else 0.46/0.2, on squares 2.5-3.5 mm from the centre.
+    sp.net = 'GND'
+    ring = 0
+    pa = b.FindFootprintByReference('U502').GetPosition()
+    PA_C = (pa.x / MM, pa.y / MM)
+    for half in (2.6, 3.0, 3.4, 2.8, 3.2):
+        steps = int(2 * half / 0.25)
+        for k in range(4 * steps):
+            side, t = divmod(k, steps)
+            u = -half + t * 0.25
+            x, y = [(u, -half), (half, u), (-u, half), (-half, -u)][side]
+            x, y = PA_C[0] + x, PA_C[1] + y
+            for d, dr in ((0.6, 0.3), (0.46, 0.2)):
+                if ring < PA_RING_N and sp.free(x, y, d, dr):
+                    sp.net = 'GND'; sp.put(x, y, d, dr); ring += 1
+                    break
+    row = 0
+    for y in ROW[1]:
+        for dx in (0, 0.25, -0.25, 0.5):
+            if sp.free(ROW[0] + dx, y, 0.46, 0.2):
+                sp.put(ROW[0] + dx, y); row += 1
+                break
+    edge = 0
+    x0, y0, x1, y1 = EDGE
+    # The top edge stops at x 200: east of it the y 85-88 band carries the SPI bus to the MCU.
+    lines = [((x0 + 1.0, y0 + EDGE_IN), (1, 0), EDGE_TOP_END - x0 - 1.0, (0, 1)),
+             ((x0 + 1.0, y1 - EDGE_IN), (1, 0), x1 - x0 - 1.0, (0, -1)),
+             ((x0 + EDGE_IN, y0 + 1.0), (0, 1), y1 - y0 - 2.0, (1, 0))]
+    for (sx, sy), (ux, uy), length, (nx, ny) in lines:
+        s = 0.0
+        while s <= length:
+            spot = next(((sx + ux * (s + ds) + nx * di, sy + uy * (s + ds) + ny * di)
+                         for ds in (0, 0.4, -0.4, 0.8, -0.8) for di in (0, 0.3, 0.6)
+                         if sp.free(sx + ux * (s + ds) + nx * di, sy + uy * (s + ds) + ny * di, 0.46, 0.2)), None)
+            if spot:
+                sp.put(*spot); edge += 1
+            s += EDGE_PITCH
+    print('gnd vias: pads', placed, 'missed', missed, 'PA ring', ring, 'row', row, 'edge', edge)
+
 def drop_dangling(b, drc_json):
     stale = {i['uuid'] for v in json.load(open(drc_json))['violations']
              if v['type'] in ('track_dangling', 'via_dangling') for i in v['items']}
@@ -191,14 +382,20 @@ def drop_dangling(b, drc_json):
     return n
 
 def drop_fence_conflicts(b):
-    """Fence vias that the PA_VCC run or the hand fan-outs now overlap."""
+    """Fence vias that the PA_VCC run or the hand fan-outs (tracks and vias) now overlap."""
     pa = [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T and t.GetNetname() != 'GND'
           and t.GetNetClassName() != 'RF']
     for g in b.Groups():
         if g.GetName() != 'rf_fence':
             continue
+        fence = {t.m_Uuid.AsString() for t in g.GetItems()}
+        vias = [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.m_Uuid.AsString() not in fence]
         for v in list(g.GetItems()):
-            if any(t.HitTest(v.GetPosition(), int((0.28 + 0.25) * MM)) for t in pa):
+            r = v.GetWidth(F) / MM / 2
+            if any(t.HitTest(v.GetPosition(), int((r + 0.25) * MM)) for t in pa) or any(
+                    math.hypot(w.GetX() - v.GetX(), w.GetY() - v.GetY()) / MM <
+                    (w.GetDrill() + v.GetDrill()) / MM / 2 + 0.5 or
+                    (w.GetNetname() != 'GND' and w.HitTest(v.GetPosition(), int((r + 0.2) * MM))) for w in vias):
                 b.Delete(v)
 
 def prep(b, drc_json):
@@ -206,6 +403,8 @@ def prep(b, drc_json):
     pa_vcc(b)
     hand(b)
     drop_fence_conflicts(b)
+    fiducials(b)
+    gnd_vias(b)
     for t in b.GetTracks():
         t.SetLocked(True)
 
@@ -231,7 +430,7 @@ STITCH = 2.5
 
 def stitch(b):
     """GND vias on a 2.5 mm grid over the RF section, where F.Cu, B.Cu and In1 all have
-    GND fill around the via (R24), plus one in each GND fill fragment without a via."""
+    GND fill around the via (R24) and In2 is plane all round (no In2 track), plus one in each GND fill fragment without a via."""
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     gz = lambda layer: [z for z in b.Zones() if z.GetNetname() == 'GND' and z.GetLayer() == layer
                         and not z.GetIsRuleArea()]
@@ -245,7 +444,7 @@ def stitch(b):
         return all((x - hx) ** 2 + (y - hy) ** 2 > 1.0 for hx, hy in holes) and \
             all(any(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy)) for z in zs)
                 for zs in need for dx, dy in ring) and \
-            any(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy)) for z in in2 for dx, dy in ring)
+            all(any(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy)) for z in in2) for dx, dy in ring)
 
     added = 0
     y = RF_ZONE[1] + 1.0
@@ -263,8 +462,6 @@ def stitch(b):
             for k in range(polys.OutlineCount()):
                 bb = polys.Outline(k).BBox()
                 x0, y0, x1, y1 = bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM
-                if x0 > RF_ZONE[2]:
-                    continue
                 inside = lambda hx, hy: polys.Outline(k).PointInside(P(hx, hy))
                 if any(inside(hx, hy) for hx, hy in holes):
                     continue
@@ -297,8 +494,52 @@ def drop_hole_clashes(b, gap=0.5):
             gone += 1
     return gone
 
+def id_(item): return item.m_Uuid.AsString()
+
+def merge_close_vias(b, gap=0.5):
+    """A maze path can drop two vias of its own net closer than the hole rule (LR-14): keep the
+    first, move the second's track ends onto it and delete the second."""
+    vias = [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]
+    info = [(v.GetPosition(), v.GetDrill(), v.GetNetCode(), v.GetParentGroup() is not None) for v in vias]
+    gone = set()
+    for i, (pa, da, na, ga) in enumerate(info):
+        for j in range(i + 1, len(info)):
+            pv, dv, nv, gv = info[j]
+            if i in gone or j in gone or na != nv:
+                continue
+            if math.hypot(pa.x - pv.x, pa.y - pv.y) >= (da + dv) / 2 + gap * MM:
+                continue
+            keep, drop = (j, i) if gv and not ga else (i, j)
+            for t in b.GetTracks():
+                if t.Type() == pcbnew.PCB_TRACE_T and t.GetNetCode() == na:
+                    if t.GetStart() == info[drop][0]:
+                        t.SetStart(info[keep][0])
+                    if t.GetEnd() == info[drop][0]:
+                        t.SetEnd(info[keep][0])
+            gone.add(drop)
+    for k in gone:
+        b.Delete(vias[k])
+    return len(gone)
+
+# LR-23: three global fiducials (1 mm copper, 2 mm mask opening).
+FIDUCIALS = {'FID1': (152.6, 116.0), 'FID2': (191.0, 85.4), 'FID3': (243.6, 115.6)}
+
+def fiducials(b):
+    import os as _os
+    lib = _os.path.join(_os.environ.get('KICAD_FOOTPRINT_DIR', '/usr/share/kicad/footprints'), 'Fiducial.pretty')
+    for ref, (x, y) in FIDUCIALS.items():
+        if b.FindFootprintByReference(ref):
+            continue
+        f = pcbnew.FootprintLoad(lib, 'Fiducial_1mm_Mask2mm')
+        f.SetFPID(pcbnew.LIB_ID('Fiducial', 'Fiducial_1mm_Mask2mm'))
+        f.SetReference(ref)
+        f.Reference().SetVisible(False)
+        f.SetPosition(P(x, y))
+        b.Add(f)
+
 def finish(b):
     silk(b)
+    print('merged close vias', merge_close_vias(b))
     print('stitching vias', stitch(b))
     print('dropped vias by PTH holes', drop_hole_clashes(b))
     b.BuildConnectivity()

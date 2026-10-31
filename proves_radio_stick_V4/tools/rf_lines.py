@@ -3,9 +3,10 @@
 
 Every RF net is laid here, never by the autorouter: F.Cu over the In1 GND plane,
 0.36 mm wide, mitred corners, necked to 0.16-0.25 mm only where it enters a
-fine-pitch pad (QPC1022, QFN, DFN). After the lines, GND vias 0.56/0.3 go on
-both sides of every line at <= 1.8 mm pitch, 1.28 mm from the line centre
-(0.6 mm outside the 0.5 mm pour keep-back), wherever they clear other copper.
+fine-pitch pad (QPC1022, QFN, DFN). After the lines, GND vias 0.46/0.2 go on
+both sides of every line at 1.5 mm pitch (layout review LR-08), 0.85-1.5 mm from the
+line centre, preferring 1.2 mm (just outside the 0.5 mm pour keep-back). A site blocked by other copper is
+retried at the other offsets and up to 0.5 mm along the line.
 
 Re-runnable: copper and vias from an earlier run are tagged with the groups
 'rf_lines' and 'rf_fence' and are deleted first.
@@ -28,7 +29,7 @@ LINES = {
     'TXM1': [['L503.2', 'C512.1']],
     'TXM2': [['C512.2', (197.0, 94.5), 'L504.1'], [(197.0, 94.5), 'C513.1'], ['L504.1', 'C514.1']],
     'TXM3': [['L504.2', 'L505.1'], ['C514.2', 'L504.2', 'C515.1']],
-    'LR_TX_OUT': [['L505.2', 'TP501.1', 'R511.1'], ['TP501.1', 'R510.1'], ['TP501.1', 'C516.1']],
+    'LR_TX_OUT': [['L505.2', 'TP501.1', 'R511.1'], ['TP501.1', 'R510.1'], [(198.30, 88.30), 'C516.1']],
     'PA_IN_PAD': [['R511.2', 'C517.1'], [(194.47, 88.30), 'R512.1']],
     'PA_IN_M': [['C517.2', (191.65, 88.30), 'L506.1'], [(191.65, 88.30), 'C518.1']],
     'PA_RFIN': [['L506.2', 'TP502.1', (191.65, 94.50), (190.60, 94.50), 0.3, 'U502.4'],
@@ -45,16 +46,15 @@ LINES = {
     'CPL_REV': [['U504.3', 'R522.1'], [(173.03, 91.00), 'R521.1']],
     'REV_PAD': [['R522.2', 'C534.1'], [(173.03, 88.90), 'R523.1']],
     'REV_RF': [['C534.2', (173.03, 86.85), (175.30, 86.85), 0.25, 'U506.6'], [(174.50, 86.85), 'R524.1']],
-    'SW_ANT': [[0.16, 'U507.2', (168.00, 93.60), W, (168.00, 88.61), 'L508.1'], [(168.00, 92.60), 'C541.1']],
+    'SW_ANT': [[0.16, (168.00, 94.06), (168.00, 93.60), W, (168.00, 88.61), 'L508.1'], [(168.00, 92.60), 'C541.1']],
     'LPF_M': [['L508.2', 'L509.1'], [(164.60, 88.61), 'C542.1']],
     'RF_ANT': [['L509.2', 'J2.1'], [(160.32, 88.61), 'L2.1'], [(160.32, 88.61), 'C543.1']],
     'SW_RX': [[0.16, 'U507.4', (166.90, 94.50), W, (162.30, 94.50), 'FL501.2']],
-    'SAW_OUT': [['FL501.5', 'C544.1'], [0.25, (162.30, 101.30), (160.20, 101.30), 'R530.1']],
+    'SAW_OUT': [['FL501.5', 'C544.1']],
     'LNA_IN': [['C544.2', (162.30, 103.20), 0.2, 'U508.2']],
     'LNA_RFOUT': [[0.2, 'U508.7', (162.30, 105.90), W, 'C547.1'], [(162.30, 106.15), 'L510.2']],
     'LNA_OUT_DC': [['C547.2', (162.30, 108.00), 'R533.1'],
-                   ['FL502.2', (175.90, 105.25), (175.90, 108.00)],
-                   [0.25, 'R530.2', (160.20, 108.00), (162.30, 108.00)]],
+                   ['FL502.2', (175.90, 105.25), (175.90, 108.00)]],
     'RX_POST': [['R533.2', 'R535.1'], [(180.00, 108.00), 'R534.1'],
                 ['FL502.5', (181.10, 105.25), (181.10, 108.00)]],
     'LR_RX_IN': [['R535.2', (198.60, 108.00), 'TP506.1', 'C548.1'], [(183.00, 108.00), 'R536.1']],
@@ -74,9 +74,10 @@ LINES = {
 # Fence vias are not placed in these boxes (fine-pitch fan-outs, where they
 # would only crowd the pads).
 NO_FENCE = [(201.0, 92.0, 212.4, 98.3)]
-FENCE_D, FENCE_DRILL = 0.56, 0.3
-FENCE_OFF = 0.18 + 0.5 + 0.6
-FENCE_PITCH = 1.8
+FENCE_D, FENCE_DRILL = 0.46, 0.2
+FENCE_OFFS = (1.2, 1.0, 0.85, 1.35, 1.5)
+FENCE_SHIFTS = (0, 0.25, -0.25, 0.5, -0.5)
+FENCE_PITCH = 1.5
 
 def P(x, y): return pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 
@@ -147,7 +148,7 @@ def draw(b):
                 t.SetStart(P(x0, y0)); t.SetEnd(P(x1, y1))
                 t.SetWidth(int(w0 * MM)); t.SetLayer(pcbnew.F_Cu); t.SetNet(net); t.SetLocked(True)
                 b.Add(t); g.AddItem(t)
-                segs.append((x0, y0, x1, y1, w0))
+                segs.append((x0, y0, x1, y1, w0, net.GetNetname()))
     return segs
 
 def fence(b, segs):
@@ -161,8 +162,10 @@ def fence(b, segs):
               if p.GetDrillSize().x > 0]
     rf = {n for n in (netname(b, s) for s in LINES)}
     r = FENCE_D / 2
+    keepouts = [z for z in list(b.Zones()) + [z for f in b.GetFootprints() for z in f.Zones()]
+                if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
 
-    def ok(x, y):
+    def ok(x, y, own):
         if not (ex0 < x < ex1 and ey0 < y < ey1):
             return False
         if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in NO_FENCE):
@@ -170,6 +173,8 @@ def fence(b, segs):
         if any(math.hypot(x - hx, y - hy) < (FENCE_DRILL + hd) / 2 + 0.5 for hx, hy, hd in holes):
             return False
         pt = P(x, y)
+        if any(z.Outline().Collide(pt, int(r * MM)) for z in keepouts):
+            return False
         for it in items:
             n = it.GetNetname()
             if it.Type() == pcbnew.PCB_PAD_T and it.GetDrillSize().x == 0 and n == 'GND':
@@ -178,24 +183,28 @@ def fence(b, segs):
                 continue
             if n == 'GND':
                 continue
-            clr = 0.5 + 0.1 if n in rf else 0.2
+            # Other RF lines keep their pour keep-back clear; the fenced line itself may have its
+            # vias inside its own keep-back (they tie straight to In1).
+            clr = 0.25 if n == own else 0.5 + 0.1 if n in rf else 0.2
             if any(it.IsOnLayer(l) for l in (pcbnew.F_Cu, pcbnew.B_Cu)) and it.HitTest(pt, int((r + clr) * MM)):
                 return False
         return True
 
     placed = 0
-    for x0, y0, x1, y1, w in segs:
+    for x0, y0, x1, y1, w, own in segs:
         L = math.hypot(x1 - x0, y1 - y0)
-        if w < 0.3 or L < 0.6:
+        if w < 0.15 or L < 0.3:
             continue
         ux, uy = (x1 - x0) / L, (y1 - y0) / L
         n = max(1, int(math.ceil(L / FENCE_PITCH)))
         for k in range(n + 1):
-            s = L * k / n
             for side in (1, -1):
-                x = x0 + ux * s - uy * FENCE_OFF * side
-                y = y0 + uy * s + ux * FENCE_OFF * side
-                if ok(x, y):
+                spot = next(((x0 + ux * s - uy * off * side, y0 + uy * s + ux * off * side)
+                             for ds in FENCE_SHIFTS for off in FENCE_OFFS
+                             for s in [L * k / n + ds] if -0.3 <= s <= L + 0.3
+                             and ok(x0 + ux * s - uy * off * side, y0 + uy * s + ux * off * side, own)), None)
+                if spot:
+                    x, y = spot
                     v = pcbnew.PCB_VIA(b)
                     v.SetPosition(P(x, y)); v.SetWidth(int(FENCE_D * MM)); v.SetDrill(int(FENCE_DRILL * MM))
                     v.SetNet(gnd); v.SetLocked(True)
