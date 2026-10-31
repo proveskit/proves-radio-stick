@@ -7,4 +7,5 @@
   (lib (name "Molex 2 pos")(type "KiCad")(uri "${KIPRJMOD}/Backup_Footprints/Molex_2pos_1mm")(options "")(descr ""))
   (lib (name "RP2350_60QFN_minimal")(type "KiCad")(uri "${KIPRJMOD}/Backup_Footprints/RP2350/RP2350_60QFN_minimal.pretty")(options "")(descr ""))
   (lib (name "easyeda2kicad")(type "KiCad")(uri "${KIPRJMOD}/easyeda2kicad.pretty")(options "")(descr "project-local copy"))
+  (lib (name "proves_rf")(type "KiCad")(uri "${KIPRJMOD}/proves_rf.pretty")(options "")(descr "V4 RF footprints"))
 )
