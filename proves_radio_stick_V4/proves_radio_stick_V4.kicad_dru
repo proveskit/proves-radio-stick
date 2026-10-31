@@ -15,16 +15,17 @@
   (condition "A.Parent == 'U507'")
   (constraint annular_width (min 0.05mm)))
 
-# LR2-12: pours stop 0.3 mm from the board edge on the outer layers and 0.5 mm on the planes.
-(rule "Outer pour edge keep-back"
-  (condition "A.Type == 'Zone' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu')")
+# LR2-12, DECISIONS row 41: GND pours run to 0.3 mm from the routed edge on every layer, through the
+# perimeter band; the In3 +3V3 plane stops 0.5 mm inside the band, so the edge is GND on every layer.
+(rule "GND pour edge keep-back"
+  (condition "A.Type == 'Zone' && A.NetName == 'GND'")
   (constraint edge_clearance (min 0.3mm)))
-(rule "Plane edge keep-back"
-  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu' || A.Layer == 'In3.Cu' || A.Layer == 'In4.Cu')")
-  (constraint edge_clearance (min 0.5mm)))
+(rule "Power plane edge keep-back"
+  (condition "A.Type == 'Zone' && A.NetName != 'GND' && A.Layer == 'In3.Cu'")
+  (constraint edge_clearance (min 2.8mm)))
 
-# DECISIONS row 39: the bared edge bands touch the enclosure rail and the clamp, so only GND vias
+# DECISIONS rows 39, 41: the bared bands touch the enclosure rail and the clamp, so only GND vias
 # (filled and capped, so their copper is bare too) may sit in them.
 (rule "Edge band: GND vias only"
-  (condition "A.Type == 'Via' && A.NetName != 'GND' && (A.intersectsArea('v4_band_top_b1') || A.intersectsArea('v4_band_top_b2') || A.intersectsArea('v4_band_top_f'))")
+  (condition "A.Type == 'Via' && A.NetName != 'GND' && (A.intersectsArea('v4_band_top') || A.intersectsArea('v4_band_bottom') || A.intersectsArea('v4_band_left') || A.intersectsArea('v4_band_right') || A.intersectsArea('v4_band_pa_b') || A.intersectsArea('v4_band_pa_f'))")
   (constraint disallow via))

@@ -5,7 +5,8 @@ Does what KiCad's "Update PCB from Schematic" does (drop footprints the
 netlist lost, add new ones, assign every pad's net), then clears the old E22
 region (tracks, vias, small zones) and places the RF parts from v4_placement.PLACE.
 
-The board outline's left edge moves to x 151.1.
+The outline becomes v4_outline.BOARD, and the edge connectors (v4_outline.EDGE_MOVES) move out
+with it.
 
 Usage (KiCad 10 python): python3 sync_v4_pcb.py <netlist.xml>
 Overwrites ../proves_radio_stick_V4.kicad_pcb. Run it on the V3 board copy only once.
@@ -110,14 +111,42 @@ for z in list(b.Zones()):
         b.Delete(z)
 
 # ------------------------------------------------------------------ outline
-LEFT_EDGE = 151.1    # was 165.0; the 0.1 mm line straddles it (board edge x 151.05)
+from v4_outline import BOARD, EDGE_MOVES, MARGIN
 for d in b.GetDrawings():
     if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_RECT:
-        s, e = d.GetStart(), d.GetEnd()
-        if s.x < e.x:
-            d.SetStart(pcbnew.VECTOR2I(int(LEFT_EDGE * MM), s.y))
+        d.SetStart(P(BOARD[0], BOARD[1]))
+        d.SetEnd(P(BOARD[2], BOARD[3]))
+
+def shift(box, dx, dy):
+    """Move the footprints, vias and track ends inside box by (dx, dy); a track with one end
+    outside stretches to follow, so the connector's stubs stay joined."""
+    d = P(dx, dy)
+    for f in b.GetFootprints():
+        if inside(f.GetPosition(), box):
+            f.Move(d)
+    for t in b.GetTracks():
+        if t.Type() == pcbnew.PCB_VIA_T:
+            if inside(t.GetPosition(), box):
+                t.Move(d)
+            continue
+        s, e = t.GetStart(), t.GetEnd()
+        if inside(s, box):
+            t.SetStart(s + d)
+        if inside(e, box):
+            t.SetEnd(e + d)
+
+# J3's B.Silkscreen pin labels sat in a grid below its pins; with J3 moved down to the edge that row
+# would land on the bared band, so the labels go above the pins and the grid lines go.
+J3_LABELS = (212.7, 110.5, 239.7, 117.0)
+for g in list(b.GetDrawings()):
+    if g.GetLayer() == pcbnew.B_SilkS and inside(g.GetBoundingBox().Centre(), J3_LABELS):
+        if g.GetClass() == 'PCB_TEXT':
+            g.Move(P(0, -MARGIN))
         else:
-            d.SetEnd(pcbnew.VECTOR2I(int(LEFT_EDGE * MM), e.y))
+            b.Delete(g)
+
+for box, (dx, dy) in EDGE_MOVES:
+    shift(box, dx, dy)
 # E22-era silkscreen labels for its test points.
 for d in list(b.GetDrawings()):
     if d.GetClass() == 'PCB_TEXT' and d.GetText() in ('Ebyte E22-400M30S', 'CS0', 'SCK', 'MOSI', 'MISO',

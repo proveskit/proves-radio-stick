@@ -1,6 +1,6 @@
-"""PA thermal (DECISIONS row 39): six-layer finite-difference model of the 94.4 x 32.9 mm board (0.5 mm grid per copper layer).
+"""PA thermal (DECISIONS rows 39, 41): six-layer finite-difference model of the board in v4_outline.BOARD (0.5 mm grid per copper layer).
 
-Plain python + numpy + scipy. Run: python3 v4_thermal.py [built]   (about 5 min; 'built' runs only the as-built cases)
+Plain python + numpy + scipy. Run: python3 v4_thermal.py [built]   (several minutes; 'built' runs only the as-built cases)
 Each copper layer is a sheet (k_cu * t * fill). Neighbouring layers couple through FR4 (k_z 0.3 W/mK)
 and through GND via barrels, which join only GND layers (they pass In3 +3V3 through an antipad).
 Heat enters F.Cu under the U502 EP; Tj = T(EP nodes) + P * (theta_jc + R_solder).
@@ -11,9 +11,13 @@ import math
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sla
+from v4_outline import BANDS, CORE, MARGIN, PA_BANDS
 
 DX = 0.5                        # mm
-X0, Y0, X1, Y1 = 151.1, 84.3, 245.5, 117.19
+# The grid stays aligned to the r4 outline (CORE), so the EP and gap-pad cells match r4's; the margin
+# rounds up to whole cells (2.5 mm modelled for the 2.3 mm board margin).
+PAD = DX * math.ceil(MARGIN / DX)
+X0, Y0, X1, Y1 = CORE[0] - PAD, CORE[1] - PAD, CORE[2] + PAD, CORE[3] + PAD
 NX, NY = int(round((X1 - X0) / DX)), int(round((Y1 - Y0) / DX))
 K_CU, K_FR4 = 385.0, 0.3
 P, THETA_JC, R_SOLDER, T_SINK, H_AIR = 2.3, 22.0, 1.0, 40.0, 6.0
@@ -25,9 +29,13 @@ BAND_W = 2.0                    # exposed copper 0.3 .. 2.3 mm from the edge
 H_CLAMP = 2000.0                # W/m2K per face, dry clamp, ENIG Cu on bare Al at ~0.5-1 MPa
 R_GAPPAD = 1e-3 / (3.0 * 64e-6) + 3.0   # 1 mm k 3 pad over 8 x 8 mm, plus 3 K/W into the 40 C wall
 VIA_T = 20e-6
-BAND_VIAS = 0.68             # GND vias per mm2 in the bands as built (46 in the 67.5 mm2 B.Cu band)
-# As built (v4_zones.py): B.Cu bands x 162-177.9 and 179.6-199.5, F.Cu band x 161.5-172.2, 1.8 mm, top edge only
-BUILT = [(-1, 162.0, 177.9, 1.8), (-1, 179.6, 199.5, 1.8), (0, 161.5, 172.2, 1.8)]
+BAND_VIAS = 0.68             # GND vias per mm2 in the PA bands (two staggered rows at 1.2 mm pitch)
+FENCE_VIAS = 0.25            # perimeter band: one 0.6/0.3 via per 2 mm of its 2 mm width (route_v4.FENCE_PITCH)
+# As built (v4_outline.BANDS): (face, box, vias per mm2); 0 is F.Cu, -1 is B.Cu
+BUILT = [(0 if layer == 'F.Cu' else -1, box, BAND_VIAS if name in PA_BANDS else FENCE_VIAS)
+         for name, (layers, box) in BANDS.items() for layer in ('F.Cu', 'B.Cu') if layer in layers]
+# F.Cu band stretches a clamp cannot reach: J3's body (bottom edge) and J12's shell (right edge)
+F_COVERED = [(212.6, 117.0, 239.7, 119.5), (245.0, 93.0, 248.0, 104.6)]
 
 def layers(inner_oz):
     t = OZ[inner_oz]
@@ -42,20 +50,32 @@ def grid_masks(pa_xy, bands):
     square = (abs(x - pa_xy[0]) <= 5) & (abs(y - pa_xy[1]) <= 5)
     window = (abs(x - pa_xy[0]) <= 4) & (abs(y - pa_xy[1]) <= 4)
     band = {0: np.zeros_like(ep), -1: np.zeros_like(ep)}
+    contact = {0: np.zeros_like(ep), -1: np.zeros_like(ep)}
+    band_dens = np.zeros(ep.shape)
     inx = (x >= BAND_X[0]) & (x <= BAND_X[1])
     for face in (0, -1):
         if 'top' in bands: band[face] |= inx & (y >= Y0 + 0.3) & (y <= Y0 + 0.3 + BAND_W)
         if 'bottom' in bands: band[face] |= inx & (y <= Y1 - 0.3) & (y >= Y1 - 0.3 - BAND_W)
-    for face, bx0, bx1, w in BUILT if 'built' in bands else ():   # (face, x0, x1, width) along the top edge
-        band[face] |= (x >= bx0) & (x <= bx1) & (y >= Y0 + 0.3) & (y <= Y0 + 0.3 + w)
+    band_dens[band[0] | band[-1]] = BAND_VIAS
+    for face in (0, -1):
+        contact[face] |= band[face]
+    for face, (bx0, by0, bx1, by1), vias in BUILT if 'built' in bands else ():
+        m = (x >= bx0) & (x <= bx1) & (y >= by0) & (y <= by1)
+        band[face] |= m
+        band_dens[m] = np.maximum(band_dens[m], vias)
+        if face == 0:
+            for cx0, cy0, cx1, cy1 in F_COVERED:
+                m &= ~((x >= cx0) & (x <= cx1) & (y >= cy0) & (y <= cy1))
+        contact[face] |= m
     # GND via density, vias per mm2: board average (496 GND vias), PA square (37), EP (9 x 0.3 mm), band rows
-    dens = np.full(ep.shape, 0.16); dens[square] = 0.37; dens[ep] = 9 / 2.7 ** 2; dens[band[0] | band[-1]] = BAND_VIAS
+    dens = np.full(ep.shape, 0.16); dens[square] = 0.37; dens[ep] = 9 / 2.7 ** 2
+    dens[band[0] | band[-1]] = np.maximum(dens, band_dens)[band[0] | band[-1]]
     drill = np.full(ep.shape, 0.25); drill[ep | band[0] | band[-1]] = 0.3
-    return ep, window, band, dens, drill
+    return ep, window, band, contact, dens, drill
 
 def solve(inner_oz=0.5, pa_xy=(188.0, 94.75), bands=(), gap_pad=False, h_clamp=H_CLAMP, t_sink=T_SINK, h_air=H_AIR):
     L = layers(inner_oz); nl = len(L); n = NX * NY
-    ep, window, band, dens, drill = grid_masks(pa_xy, bands)
+    ep, window, band, contact, dens, drill = grid_masks(pa_xy, bands)
     idx = lambda l: l * n + np.arange(n).reshape(NY, NX)
     rows, cols, vals = [], [], []
     diag = np.zeros(nl * n); b = np.zeros(nl * n)
@@ -81,7 +101,7 @@ def solve(inner_oz=0.5, pa_xy=(188.0, 94.75), bands=(), gap_pad=False, h_clamp=H
     sink = np.zeros((nl, NY, NX))
     sink[0] += h_air * area; sink[-1] += h_air * area
     if gap_pad: sink[-1][window] += 1.0 / R_GAPPAD / window.sum()
-    sink[0][band[0]] += h_clamp * area; sink[-1][band[-1]] += h_clamp * area
+    sink[0][contact[0]] += h_clamp * area; sink[-1][contact[-1]] += h_clamp * area
     diag += sink.ravel()
     b[idx(0)[ep]] = P / ep.sum()
     A = sp.csr_matrix((np.concatenate(vals + [diag]),

@@ -7,12 +7,14 @@
   python3 route_v4.py ses <in.ses>      import the routed session
   python3 route_v4.py finish            GND stitching over the new section, refill
   python3 route_v4.py close <drc.json>  maze_v4 for every open connection
+  python3 route_v4.py tidy <drc.json>   drop the tracks and vias DRC calls dangling (rip-up leftovers), refill
 
 KiCad 10 python; edits ../proves_radio_stick_V4.kicad_pcb in place.
 """
 import json, math, os, re, sys
 import pcbnew
 import v4_zones
+from v4_outline import BANDS, BAND_IN, BAND_OUT, BOARD, PA_BANDS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_pcb')
@@ -42,7 +44,7 @@ def via(b, net, x, y, d=0.6, drill=0.3):
     b.Add(v)
 
 PA = '/RF/PA_VCC'
-RUN_Y = 87.4         # B.Cu PA_VCC run: its copper stops 0.5 mm below the edge band (v4_zones.EDGE_BANDS)
+RUN_Y = 87.4         # B.Cu PA_VCC run: its copper stops 0.5 mm below the B.Cu PA band (v4_outline.BANDS)
 
 def pa_vcc(b):
     """Review section 3: U503 -> 1.0 mm B.Cu north on x 194.2 -> west on y 87.4 (above the
@@ -96,8 +98,8 @@ HAND = [
     # SIMO switch nodes straight to L501 (2.1 mm, R1).
     ('/RF/LR_LXA', F, 0.3, [(208.05, 93.25), (211.0, 93.25), (211.0, 92.963)]),
     ('/RF/LR_LXB', F, 0.3, [(208.05, 94.25), (211.0, 94.25), (211.0, 94.537)]),
-    # REV detector supply over the top of U506 to its caps and a +3V3 via; REV_VOUT down the right.
-    ('+3V3', F, 0.2, [(175.762, 85.55), (175.762, 84.9), (178.75, 84.9), (179.32, 85.55), (179.32, 86.65)]),
+    # REV detector supply over the top of U506 to its caps; its +3V3 via sits in C536's pad, below the B.Cu PA band.
+    ('+3V3', F, 0.2, [(175.762, 85.55), (175.762, 84.9), (178.75, 84.9), (179.32, 85.55), (179.32, 86.8)]),
     ('/RF/REV_VOUT', F, 0.2, [(177.438, 85.55), (178.15, 85.55), (178.6, 86.0), (178.6, 87.3), (179.05, 87.75),
                               (179.29, 87.75)]),
     # LR2021 right-side pins: VPAX1/VDCC1 drop to B.Cu caps under the pin ends, whose GND
@@ -170,8 +172,9 @@ HAND = [
     ('+3V3', B, 0.25, [(210.6, 89.31), (212.6, 89.31)]),
     ('+3V3', F, 0.25, [(212.6, 89.31), (213.45, 89.32)]),
 ]
-# The REV detector's +3V3 via (178.75, 84.9) sits in the gap between the two B.Cu edge bands.
-HAND_VIAS = [('/RF/LR_VDCC', 202.32, 93.75), ('+3V3', 178.75, 84.9), ('GND', 168.65, 93.3),
+# The REV detector's +3V3 via (179.32, 86.8) is a filled via in C536's +3V3 pad, its ring 0.17 mm
+# below the B.Cu PA band (r4 had it at (178.75, 84.9) in a 1.7 mm gap in that band).
+HAND_VIAS = [('/RF/LR_VDCC', 202.32, 93.75), ('+3V3', 179.32, 86.8), ('GND', 168.65, 93.3),
              ('/RF/LR_VPAX1', 210.1, 94.85), ('/RF/LR_VDCC1', 209.4, 95.45), ('/RF/LNA_SD', 209.9, 96.75), ('/RF/SW_CTRL', 165.65, 95.92),
              ('/RF/RF_LR_TX', 208.75, 97.3), ('GND', 176.6, 86.2), ('+3V3', 168.95, 95.25), ('+3V3', 212.35, 93.4), ('RF_FWD_DET', 230.95, 101.3), ('RF_REF_DET', 231.1, 100.5),
              ('GND', 228.2, 100.775), ('GND', 200.0, 113.8), ('/RF/LR_VPAX', 204.85, 98.25), ('/RF/TCXO_VCC', 207.6, 100.95), ('/RF/TCXO_VCC', 206.9, 102.55),
@@ -227,9 +230,10 @@ PAD_VIAS.update({'TP50%d' % i: 0.9 for i in range(1, 7)})         # probe GND pa
 SECOND_VIA = {'C541': 0.6, 'C542': 0.6, 'C543': 0.6, 'C524': 0.7, 'C525': 0.7}
 PA_RING_N = 16         # R14: >= 10 GND vias within 1.5 mm of the body
 ROW = (188.0, [85.0, 86.0, 88.6, 89.4, 90.2, 91.0, 92.0])          # LR-12, clear of the y 87.4 PA_VCC run
-EDGE = (151.1, 84.3, 212.6, 117.19)                                 # RF half of the outline
+EDGE = (151.1, 84.3, 212.6, 117.19)          # RF half of the r4 outline (v4_outline.CORE)
 EDGE_IN, EDGE_PITCH, EDGE_TOP_END = 0.8, 2.5, 200.0
 BAND_PITCH = 1.2
+FENCE_PITCH, FENCE_MAX = 2.0, 3.0      # perimeter fence: lambda/20 at 2.4 GHz is about 6 mm
 
 class Space:
     """Other-net copper and every hole, bucketed by 1 mm, for legal via sites."""
@@ -361,10 +365,10 @@ def gnd_vias(b):
             if sp.free(ROW[0] + dx, y, 0.46, 0.2):
                 sp.put(ROW[0] + dx, y); row += 1
                 break
-    # Edge bands: two staggered rows of 0.6/0.3 vias tie every GND layer to the bared copper.
+    # PA bands: two staggered rows of 0.6/0.3 vias tie every GND layer to the bared copper.
     band = 0
-    for name in v4_zones.EDGE_BANDS:
-        bx0, by0, bx1, by1 = v4_zones.band_box(name)
+    for name in PA_BANDS:
+        bx0, by0, bx1, by1 = BANDS[name][1]
         for k, y in enumerate((by0 + 0.55, by1 - 0.55)):
             x = bx0 + 0.5 + 0.6 * k
             while x < bx1 - 0.4:
@@ -373,6 +377,7 @@ def gnd_vias(b):
                         sp.put(x + dx, y, 0.6, 0.3); band += 1
                         break
                 x += BAND_PITCH
+    fence = perimeter_fence(sp)
     edge = 0
     x0, y0, x1, y1 = EDGE
     # The top edge stops at x 200: east of it the y 85-88 band carries the SPI bus to the MCU.
@@ -388,7 +393,48 @@ def gnd_vias(b):
             if spot:
                 sp.put(*spot); edge += 1
             s += EDGE_PITCH
-    print('gnd vias: pads', placed, 'missed', missed, 'PA ring', ring, 'row', row, 'band', band, 'edge', edge)
+    print('gnd vias: pads', placed, 'missed', missed, 'PA ring', ring, 'row', row, 'band', band, 'edge', edge,
+          'fence', len(fence), 'max pitch %.2f' % fence_gap(fence))
+    assert fence_gap(fence) <= FENCE_MAX, 'perimeter fence has a step over %.1f mm' % FENCE_MAX
+
+def ring_point(s, inset):
+    """The point s mm clockwise along the rectangle inset from the board edge, from its top-left corner."""
+    x0, y0, x1, y1 = BOARD[0] + inset, BOARD[1] + inset, BOARD[2] - inset, BOARD[3] - inset
+    w, h = x1 - x0, y1 - y0
+    s %= 2 * (w + h)
+    for (sx, sy), (ux, uy), n in (((x0, y0), (1, 0), w), ((x1, y0), (0, 1), h),
+                                  ((x1, y1), (-1, 0), w), ((x0, y1), (0, -1), h)):
+        if s <= n:
+            return sx + ux * s, sy + uy * s, (-uy, ux)       # point, inward normal
+        s -= n
+
+def perimeter_fence(sp):
+    """DECISIONS row 41: 0.6/0.3 GND vias along the middle of the perimeter band, FENCE_PITCH apart,
+    each nudged along or across the band round whatever already sits there."""
+    mid = (BAND_IN + BAND_OUT) / 2
+    x0, y0, x1, y1 = BOARD
+    length = 2 * ((x1 - x0 - 2 * mid) + (y1 - y0 - 2 * mid))
+    n = math.ceil(length / FENCE_PITCH)
+    sp.net = 'GND'
+    placed = []
+    for k in range(n):
+        s = k * length / n
+        for ds in (0, 0.3, -0.3, 0.6, -0.6):
+            hit = None
+            for di in (0, 0.3, -0.3):
+                x, y, (nx, ny) = ring_point(s + ds, mid)
+                x, y = x + nx * di, y + ny * di
+                if sp.free(x, y, 0.6, 0.3):
+                    hit = (x, y)
+                    break
+            if hit:
+                sp.put(*hit, d=0.6, drill=0.3); placed.append(hit)
+                break
+    return placed
+
+def fence_gap(pts):
+    """Largest centre-to-centre step between neighbouring fence vias round the loop."""
+    return max(math.dist(a, b) for a, b in zip(pts, pts[1:] + pts[:1])) if len(pts) > 1 else float('inf')
 
 def drop_dangling(b, drc_json):
     stale = {i['uuid'] for v in json.load(open(drc_json))['violations']
@@ -522,7 +568,7 @@ def overlaps(a, c): return a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] 
 
 def place_label(b, f, labels, size, stroke):
     """Nearest spot (0.2 mm grid, 0 or 90 degrees) within 6 mm where the reference clears pads
-    and fiducial apertures by 0.15 mm, silk and RF tracks by 0.1 mm, the edge by 0.3 mm, and
+    and fiducial apertures by 0.15 mm, silk, RF tracks and F.Mask openings by 0.1 mm, the edge by 0.3 mm, and
     (first pass) other parts' courtyards."""
     t = f.Reference()
     t.SetVisible(True)
@@ -544,6 +590,7 @@ def place_label(b, f, labels, size, stroke):
              if g is not f and g.GetLayer() == F and near(g) and g.GetCourtyard(pcbnew.F_CrtYd).OutlineCount()]
     e = b.GetBoardEdgesBoundingBox()
     edge = (e.GetLeft() / MM + 0.3, e.GetTop() / MM + 0.3, e.GetRight() / MM - 0.3, e.GetBottom() / MM - 0.3)
+    masks = [box_of(d, 0.1) for d in b.GetDrawings() if d.GetLayer() == pcbnew.F_Mask]   # the bared bands
     own = box_of(f.GetCourtyard(pcbnew.F_CrtYd)) if f.GetCourtyard(pcbnew.F_CrtYd).OutlineCount() else box_of(f)
     t.SetTextAngleDegrees(0)
     t.SetPosition(f.GetPosition())
@@ -558,7 +605,7 @@ def place_label(b, f, labels, size, stroke):
             bx = (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
             if not (edge[0] < bx[0] and bx[2] < edge[2] and edge[1] < bx[1] and bx[3] < edge[3]):
                 continue
-            if overlaps(bx, own) or any(overlaps(bx, o) for o in texts) or \
+            if overlaps(bx, own) or any(overlaps(bx, o) for o in texts + masks) or \
                     (strict and any(overlaps(bx, o) for o in yards)):
                 continue
             r = pcbnew.BOX2I(P(bx[0], bx[1]), P(w, h))
@@ -640,6 +687,11 @@ def finish(b):
     b.BuildConnectivity()
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 
+def tidy(b, drc_json):
+    print('dropped dangling', drop_dangling(b, drc_json))
+    b.BuildConnectivity()
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+
 def close(drc_json):
     import maze_v4
     maze_v4.close_from_drc(drc_json)
@@ -650,7 +702,7 @@ if __name__ == '__main__':
         close(*args)
         sys.exit(0)
     b = pcbnew.LoadBoard(PCB)
-    {'prep': prep, 'dsn': dsn, 'ses': ses, 'finish': finish}[cmd](b, *args)
+    {'prep': prep, 'dsn': dsn, 'ses': ses, 'finish': finish, 'tidy': tidy}[cmd](b, *args)
     if cmd != 'dsn':
         pcbnew.SaveBoard(PCB, b)
     print(cmd, 'ok: tracks', len(b.GetTracks()), 'zones', len(list(b.Zones())))

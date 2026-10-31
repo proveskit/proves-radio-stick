@@ -6,12 +6,14 @@ clearance, which also applied pad-to-pad inside 0402 parts (0.4 mm gap), the
 QFN pins (0.25 mm) and the QPC1022 (0.2 mm). The netclass now has 0.2 mm, and
 a custom rule keeps copper pours 0.5 mm from RF copper (review section 4).
 Also adds the detector pad nets LS-06 listed to the RF class, lets the QPC1022
-paddle via (LR-06, LR2-04) through, and keeps pours 0.3 mm (outer) and 0.5 mm (inner)
-from the board edge (LR2-12), and keeps other nets' vias out of the bared edge bands (DECISIONS row 39).
+paddle via (LR-06, LR2-04) through, keeps GND pours 0.3 mm from the board edge on every layer and
+the In3 +3V3 plane 0.5 mm inside the perimeter band (LR2-12, DECISIONS row 41), and keeps other nets'
+vias out of the bared bands (DECISIONS rows 39, 41).
 
 Plain python, idempotent: python3 v4_rules.py
 """
 import json, os
+from v4_outline import BANDS, BAND_OUT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRO = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_pro')
@@ -35,20 +37,21 @@ RULES = '''(version 1)
   (condition "A.Parent == 'U507'")
   (constraint annular_width (min 0.05mm)))
 
-# LR2-12: pours stop 0.3 mm from the board edge on the outer layers and 0.5 mm on the planes.
-(rule "Outer pour edge keep-back"
-  (condition "A.Type == 'Zone' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu')")
+# LR2-12, DECISIONS row 41: GND pours run to 0.3 mm from the routed edge on every layer, through the
+# perimeter band; the In3 +3V3 plane stops 0.5 mm inside the band, so the edge is GND on every layer.
+(rule "GND pour edge keep-back"
+  (condition "A.Type == 'Zone' && A.NetName == 'GND'")
   (constraint edge_clearance (min 0.3mm)))
-(rule "Plane edge keep-back"
-  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu' || A.Layer == 'In3.Cu' || A.Layer == 'In4.Cu')")
-  (constraint edge_clearance (min 0.5mm)))
+(rule "Power plane edge keep-back"
+  (condition "A.Type == 'Zone' && A.NetName != 'GND' && A.Layer == 'In3.Cu'")
+  (constraint edge_clearance (min %(plane).1fmm)))
 
-# DECISIONS row 39: the bared edge bands touch the enclosure rail and the clamp, so only GND vias
+# DECISIONS rows 39, 41: the bared bands touch the enclosure rail and the clamp, so only GND vias
 # (filled and capped, so their copper is bare too) may sit in them.
 (rule "Edge band: GND vias only"
-  (condition "A.Type == 'Via' && A.NetName != 'GND' && (A.intersectsArea('v4_band_top_b1') || A.intersectsArea('v4_band_top_b2') || A.intersectsArea('v4_band_top_f'))")
+  (condition "A.Type == 'Via' && A.NetName != 'GND' && (%(bands)s)")
   (constraint disallow via))
-'''
+''' % {'plane': BAND_OUT + 0.5, 'bands': ' || '.join("A.intersectsArea('%s')" % n for n in BANDS)}
 
 pro = json.load(open(PRO))
 ns = pro['net_settings']

@@ -29,6 +29,11 @@ $RUN python3 route_v4.py close "$W/drc2.json"
 cp ../proves_radio_stick_V4.kicad_pcb "$W/after_close.kicad_pcb"
 $RUN python3 route_v4.py finish
 python3 v4_stackup.py
+# The last close pass can leave a rip-up stub behind (an out-and-back pair needs two passes).
+for k in 1 2 3 4; do
+  drc "drc_tidy$k.json"
+  $RUN python3 route_v4.py tidy "$W/drc_tidy$k.json" | grep 'dropped dangling 0' >/dev/null && break
+done
 drc drc.json
 python3 - "$W/drc.json" <<'PY'
 import collections, json, sys
