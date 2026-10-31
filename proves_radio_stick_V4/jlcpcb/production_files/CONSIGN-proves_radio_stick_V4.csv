@@ -1,0 +1,7 @@
+Comment,Designator,Footprint,Quantity
+TA0692A,FL501,Filter_SAW-6_3.8x3.8mm,1
+47nH,L507,L_1008_2520Metric,1
+RF probe,"TP501,TP502,TP503,TP504,TP505,TP506",TestPoint_RF_1.0x1.0mm_GND,6
+RF probe,"TP507,TP508",TestPoint_Pad_1.0x1.0mm,2
+LR2021IMLTRT,U501,QFN-32-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_Vias5x5_0.2,1
+TQP7M9106,U502,QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_Vias3x3_0.3,1
