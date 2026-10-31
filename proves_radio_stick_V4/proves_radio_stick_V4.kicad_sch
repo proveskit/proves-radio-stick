@@ -23679,7 +23679,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2207bd5a-52f4-4cd1-bc58-008556665f53")
+		(uuid "8d72eb07-1ed7-4d50-a841-5fe3ccf4f2bd")
 	)
 	(global_label "RF_FWD_DET"
 		(shape bidirectional)
@@ -23691,7 +23691,7 @@
 			)
 			(justify right)
 		)
-		(uuid "a465900c-50ec-4b43-b394-a17f67a7db76")
+		(uuid "8e2a53aa-1732-40ba-b566-9f9da76fa4e2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 226.06 0)
 			(effects
@@ -23711,7 +23711,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7280e90a-692a-4228-a273-ba11f6f2915f")
+		(uuid "2255cc5c-ff75-4b42-8842-1e40103c3acd")
 	)
 	(global_label "RF_REF_DET"
 		(shape bidirectional)
@@ -23723,7 +23723,7 @@
 			)
 			(justify right)
 		)
-		(uuid "e22c28dd-2666-488b-a7cc-d9a169eb8a5c")
+		(uuid "f40291ca-824e-4270-967b-a171fac0bc6f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 228.6 0)
 			(effects
@@ -23743,7 +23743,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3d7a9066-c6e9-40a0-bd16-241b74f878d3")
+		(uuid "6840d799-5b65-4ee5-888b-7ab693398ac4")
 	)
 	(global_label "RF_TOT_OK"
 		(shape bidirectional)
@@ -23755,7 +23755,7 @@
 			)
 			(justify right)
 		)
-		(uuid "37bfbfad-61fe-4a84-8d7d-86c9e6455e42")
+		(uuid "405202e2-8552-419a-8625-46dedb0e3e81")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 115.57 231.14 0)
 			(effects
@@ -23775,7 +23775,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d1fa80e8-082a-4d47-a706-2c8a5714dfdd")
+		(uuid "99ce713d-bb42-4a41-b8eb-fb3c22bd3dc2")
 	)
 	(global_label "PA_TEMP"
 		(shape bidirectional)
@@ -23787,7 +23787,7 @@
 			)
 			(justify left)
 		)
-		(uuid "b1feca09-6c9c-47aa-ad8e-dde19781a201")
+		(uuid "2042aec8-d394-4185-8098-39f2f15135f6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 166.37 139.7 0)
 			(effects
@@ -23813,7 +23813,7 @@
 		(fill
 			(color 0 0 0 0.0000)
 		)
-		(uuid "3937e42a-c6b3-45e5-bb93-921c0b46b87e")
+		(uuid "c846d9d4-adf0-4881-8f13-7d1c038d247a")
 		(property "Sheetname" "RF"
 			(at 200.66 114.8584 0)
 			(effects
@@ -23849,13 +23849,13 @@
 			)
 			(justify left top)
 		)
-		(uuid "75f7335d-ae55-4c7c-80d1-251cd5f564f1")
+		(uuid "0c084188-6de4-4eac-9ba0-de10dac1e8ff")
 	)
 	(sheet_instances
 		(path "/"
 			(page "1")
 		)
-		(path "/3937e42a-c6b3-45e5-bb93-921c0b46b87e"
+		(path "/c846d9d4-adf0-4881-8f13-7d1c038d247a"
 			(page "2")
 		)
 	)

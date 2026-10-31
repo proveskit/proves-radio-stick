@@ -261,7 +261,7 @@ def build_rf(sheet_path):
     for i, net in enumerate(('LR_VBAT', 'LR_VDCC1', 'LR_VPAX1', 'TCXO_VCC')):
         S.part('power:PWR_FLAG', '#FLG%03d' % (501 + i), 'PWR_FLAG', 132.08, 22.86 + 12.7 * i, 0,
                nets={'1': 'L:' + net}, show_val=False)
-    L('L501', '2.2uH', 111.76, 60.96, 'L:LR_LXA', 'L:LR_LXB', rot=90, fp=L0603, mpn='LQM18PN2R2MFR')
+    L('L501', '2.2uH', 134.62, 73.66, 'L:LR_LXA', 'L:LR_LXB', rot=90, fp=L0603, mpn='LQM18PN2R2MFR')
     C('C507', '47pF', 101.6, 73.66, 'L:LR_VR_PA')
     C('C508', '47pF', 109.22, 73.66, 'L:LR_VR_PA')
     C('C509', '1nF', 116.84, 73.66, 'L:LR_VR_PA')
