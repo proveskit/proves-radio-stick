@@ -19,6 +19,7 @@ then adds the path to ../proves_radio_stick_V3.kicad_pcb and refills zones.
 """
 import heapq, math, os, sys
 import pcbnew
+import v4_zones
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_pcb')
@@ -27,8 +28,7 @@ RF_SECTION = (151.0, 84.0, 212.6, 118.0)
 F_COST = 3.0
 CLASS_CLR = {'RF': RF_CLR, 'PWR5V': 0.21, 'PWR5V_PA': 0.21}
 EDGE_CLR = 0.25
-NO_B = (183.0, 89.5, 193.0, 99.5)   # PA thermal square: no B.Cu tracks (R14)
-PA_WINDOW = (184.0, 90.75, 192.0, 98.75)   # v4_zones.py B.Mask opening: GND vias only (LR2-05)
+NO_B = v4_zones.PA_SQUARE           # PA thermal square: no B.Cu tracks (R14)
 MM = 1e6
 G = 0.1                      # grid pitch, mm
 CLR = 0.16                   # clearance kept to other nets, mm (rule is 0.15)
@@ -38,11 +38,11 @@ LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
 
 def P(x, y): return pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 
-PLANES = {'GND': pcbnew.In1_Cu, '+3V3': pcbnew.In2_Cu}
+PLANES = {'GND': pcbnew.In1_Cu, '+3V3': pcbnew.In3_Cu}
 # Wider than the netclass: VR_PA per review R4, SIMO switch nodes, PA bias feed.
 WIDTH = {'/RF/LR_VR_PA': 0.4, '/RF/LR_LXA': 0.3, '/RF/LR_LXB': 0.3, '/RF/PA_VCC': 0.4,
          '/RF/LR_VDCC': 0.4, '/RF/LR_VPAX': 0.4}
-# LR-11: the SIMO outputs run on In2 (the +3V3 plane refills round them) instead of long thin
+# LR-11: the SIMO outputs run on In2 (its GND fill refills round them) instead of long thin
 # B.Cu, and keep 1 mm from the 32 MHz reference on F.Cu.
 NET_LAYERS = {'/RF/LR_VDCC': (pcbnew.F_Cu, pcbnew.In2_Cu), '/RF/LR_VPAX': (pcbnew.F_Cu, pcbnew.In2_Cu)}
 QUIET = {'/RF/TCXO_OUT': 1.0, '/RF/LR_XTA': 1.0}
@@ -99,7 +99,7 @@ def route(b, net, a, z, width, ignore=()):
     # Spatial index: 1 mm buckets of (item, layers, expanded bbox, extra clearance).
     ex0, ey0 = edge.GetLeft() / MM, edge.GetTop() / MM
     ex1, ey1 = edge.GetRight() / MM, edge.GetBottom() / MM
-    cu = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+    cu = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)
     grid = {}
     own = CLASS_CLR.get(b.FindNet(net).GetNetClassName(), CLR)
     pad = 1.0                       # largest r + extra used below
@@ -137,7 +137,8 @@ def route(b, net, a, z, width, ignore=()):
             return True
         if layer == pcbnew.B_Cu and NO_B[0] - r < x < NO_B[2] + r and NO_B[1] - r < y < NO_B[3] + r:
             return True
-        if vias and net != 'GND' and PA_WINDOW[0] - r < x < PA_WINDOW[2] + r and PA_WINDOW[1] - r < y < PA_WINDOW[3] + r:
+        if vias and net != 'GND' and any(wx0 - r < x < wx1 + r and wy0 - r < y < wy1 + r
+                                         for wx0, wy0, wx1, wy1 in v4_zones.GND_VIA_ONLY):
             return True
         pt = P(x, y)
         for o, layers, extra in grid.get((int(math.floor(x)), int(math.floor(y))), ()):
@@ -323,7 +324,7 @@ def close_from_drc(path):
     b = pcbnew.LoadBoard(PCB)
     print('dropped dangling', drop_dangling(b, path))
     b.BuildConnectivity()
-    pcbnew.ZONE_FILLER(b).Fill(b.Zones())     # plane ties test the In1/In2 fill
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())     # plane ties test the In1/In3 fill
     widths = {nc: b.GetDesignSettings().m_NetSettings.GetNetClassByName(nc).GetTrackWidth() / MM
               for nc in ('Default', 'PWR3V3', 'PWR5V', 'USB', 'PWR5V_PA')}
     jobs = []
@@ -378,7 +379,7 @@ def close_from_drc(path):
             any(it.HitTest(P(e[0], e[1]), int(rip * MM)) for e in (a, z)) for it in items)]
         if tries[job] > TRIES or not victims:
             # Last resort for a signal the outer layers cannot take: In2 as a third layer (inside
-            # the +3V3 plane, which refills round it), as the SIMO outputs use it.
+            # its GND fill, which refills round it), as the SIMO outputs use it.
             NET_LAYERS[net] = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
             FALLBACK.add(net)
             found = route(b, net, a, z, w)

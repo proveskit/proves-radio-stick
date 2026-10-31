@@ -7,7 +7,7 @@ QFN pins (0.25 mm) and the QPC1022 (0.2 mm). The netclass now has 0.2 mm, and
 a custom rule keeps copper pours 0.5 mm from RF copper (review section 4).
 Also adds the detector pad nets LS-06 listed to the RF class, lets the QPC1022
 paddle via (LR-06, LR2-04) through, and keeps pours 0.3 mm (outer) and 0.5 mm (inner)
-from the board edge (LR2-12).
+from the board edge (LR2-12), and keeps other nets' vias out of the bared edge bands (DECISIONS row 39).
 
 Plain python, idempotent: python3 v4_rules.py
 """
@@ -40,8 +40,14 @@ RULES = '''(version 1)
   (condition "A.Type == 'Zone' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu')")
   (constraint edge_clearance (min 0.3mm)))
 (rule "Plane edge keep-back"
-  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu')")
+  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu' || A.Layer == 'In3.Cu' || A.Layer == 'In4.Cu')")
   (constraint edge_clearance (min 0.5mm)))
+
+# DECISIONS row 39: the bared edge bands touch the enclosure rail and the clamp, so only GND vias
+# (filled and capped, so their copper is bare too) may sit in them.
+(rule "Edge band: GND vias only"
+  (condition "A.Type == 'Via' && A.NetName != 'GND' && (A.intersectsArea('v4_band_top_b1') || A.intersectsArea('v4_band_top_b2') || A.intersectsArea('v4_band_top_f'))")
+  (constraint disallow via))
 '''
 
 pro = json.load(open(PRO))

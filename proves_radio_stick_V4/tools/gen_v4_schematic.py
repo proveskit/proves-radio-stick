@@ -144,7 +144,6 @@ LCSC = {('R', '10k'): 'C25744', ('R', '1k'): 'C11702', ('R', '4.7k'): 'C25900', 
 SUPPLY_DECISIONS = {'L501': ('C337911', 'LQM18PN2R2MGHD'), 'L502': ('C98057', 'LQW15AN27NG00D'),
                     'L512': ('C91622', 'LQW15AN18NG00D'), 'L515': ('C113113', 'LQW15AN2N4B00D'),
                     'L505': ('C98064', 'LQW15AN4N7B00D'), 'L516': ('C6287355', 'LQG15HS1N1B02D')}
-NO_STOCK = {'R511', 'R516', 'R518', 'R522', 'R535'}   # odd pad values with no LCSC stock
 
 
 def load_supply():
@@ -165,8 +164,6 @@ def part(lib, ref, value, fp, kind='', mpn='', ds='~', dnp=False, **extra):
     d = dict(lib=lib, ref=ref, value=value, dnp=dnp, Footprint=fp, Datasheet=ds)
     d['MPN'] = smpn or mpn
     d['LCSC Part'] = lcsc
-    if ref in NO_STOCK:
-        d['BOM Note'] = 'consign or nearest stocked value'
     d.update(extra)
     return d
 
@@ -330,14 +327,14 @@ def block_tx_match():
         ('net', 'TXM1'), ('ser', C('C512', '47pF')), ('net', 'TXM2'), ('sh', C('C513', '15pF')),
         ('par', L('L504', '8.2nH', mpn='LQW15AN8N2J00D'), C('C514', '3.9pF')), ('net', 'TXM3'),
         ('sh', C('C515', '8.2pF')), ('ser', L('L505', '4.7nH')), ('net', 'LR_TX_OUT'), ('sh', DNP('C516', 'C')),
-        ('tp', TP2('TP501'), '+16..+18 dBm est.'), ('sh', R('R510', '294')), ('ser', R('R511', '17.8')),
+        ('tp', TP2('TP501'), '+16..+18 dBm est.'), ('sh', R('R510', '294')), ('ser', R('R511', '18')),
         ('net', 'PA_IN_PAD', 'out'), ('sh', R('R512', '294'))])
     note(b, 'LF PA match = Semtech EVK 868/915 topology (L2 C2 C3, L3||C4 2nd-harmonic notch, C9, L5) with every\n'
             'reactance scaled x2.04 to 437 MHz; L502 VR_PA choke >= 200 mA, Q >= 30. Starting values: replace with\n'
             'Semtech 490 MHz reference values (datasheet Table 7-20 / CN490 design) or the openEMS + S-parameter sim\n'
             'before order. C516 = tuning spot.\n'
-            'R510-R512 = 3 dB pi pad (294/17.8/294): PA needs ~+13-15 dBm in for 30 dBm out at 15-17 dB gain, so the\n'
-            'LR2021 runs ~+16-18 dBm (max +22). 6 dB: 150/37.4/150; 10 dB: 95.3/71.5/95.3.\n'
+            'R510-R512 = 3 dB pi pad (294/18/294): PA needs ~+13-15 dBm in for 30 dBm out at 15-17 dB gain, so the\n'
+            'LR2021 runs ~+16-18 dBm (max +22). 6 dB: 150/37.4/150; 10 dB: 100/75/100.\n'
             'PA BYPASS (no bypass trace, it would loop around the PA): lift C517 and C526 and solder a coax pigtail\n'
             'TP501 -> TP503; the LR2021 then drives the coupler/switch/LPF at ~+22 dBm.')
     return b
@@ -367,14 +364,14 @@ def block_pa():
     _, m, oclear = ladder(b, ox, oy, [
         ('net', 'PA_RFOUT'), ('up', lt, 'M:L507'), ('sh', C('C525', '15pF')), ('ser', C('C526', '100pF')),
         ('net', 'PA_OUT_M', 'out'), ('sh', DNP('C527', 'C')), ('tp', TP2('TP503'), '+30 dBm est.')])
-    # Bias: VBIAS straight to PA_VCC, IREF through R515 + R514.
+    # Bias: VBIAS straight to PA_VCC, IREF through R515 (R514 is a 0R link, stock swap S7).
     vx, vy = b.pin('U502', '1')
     ix, iy = b.pin('U502', '18')
     yr = iy - 27.94
-    b.sym('Device:R', 'R515', '280', ix, iy - 8.89, 0, nets={'1': 'PA_IREF_M', '2': 'PA_IREF'},
-          **{k: v for k, v in R('R515', '280', fp=R0603).items() if k not in ('lib', 'ref', 'value')})
-    b.sym('Device:R', 'R514', '240', ix, iy - 20.32, 0, nets={'1': 'PA_VCC', '2': 'PA_IREF_M'},
-          **{k: v for k, v in R('R514', '240', fp=R0603).items() if k not in ('lib', 'ref', 'value')})
+    b.sym('Device:R', 'R515', '510', ix, iy - 8.89, 0, nets={'1': 'PA_IREF_M', '2': 'PA_IREF'},
+          **{k: v for k, v in R('R515', '510', fp=R0603).items() if k not in ('lib', 'ref', 'value')})
+    b.sym('Device:R', 'R514', '0', ix, iy - 20.32, 0, nets={'1': 'PA_VCC', '2': 'PA_IREF_M'},
+          **{k: v for k, v in R('R514', '0', fp=R0603).items() if k not in ('lib', 'ref', 'value')})
     b.wire((ix, iy), (ix, iy - 5.08))
     b.label('PA_IREF', ix, iy - 2.54)
     b.wire((ix, iy - 12.7), (ix, iy - 16.51))
@@ -416,7 +413,7 @@ def block_pa():
     b.wire((tx, ty + 11.43), (tx + 5.08, ty + 11.43))
     b.label('PA_TEMP', tx + 5.08, ty + 11.43, 0, glob=True)
     note(b, 'TQP7M9106 2 W InGaP HBT (50-1500 MHz, P1dB +33 dBm, 5 V): replaces OreSat C3\'s EOL TQP7M9105. Bias per\n'
-            'Qorvo PCB900: VBIAS = VCC; IREF via R514 240R + R515 280R 1% -> ICQ ~455 mA. L507 collector choke 47 nH\n'
+            'Qorvo PCB900: VBIAS = VCC; IREF via R514 0R + R515 510R 1% -> ICQ ~465 mA. L507 collector choke 47 nH\n'
             '>= 1 A (1008). C525 shunt at ~10 mm from the pins and L506/C518/C519 input match are STARTING VALUES: set\n'
             'them from Qorvo\'s 450-800 MHz reference design (ra008346) / S-parameters before order (datasheet tunes\n'
             '920-960 MHz only). Unmatched S21 at 400 MHz is 11.4 dB; expect ~17 dB tuned (guess).\n'
@@ -459,10 +456,10 @@ def block_coupler():
     yF = yR - 34.29
     b.wire((rx, ry), (rx, yR))
     b.wire((fx, fy), (fx, yF))
-    rev = [('net', 'CPL_REV'), ('sh', R('R521', '95.3')), ('ser', R('R522', '71.5')), ('net', 'REV_PAD'),
-           ('sh', R('R523', '95.3')), ('ser', C('C534', '1nF')), ('net', 'REV_RF'), ('sh', R('R524', '47'))]
-    fwd = [('net', 'CPL_FWD'), ('sh', R('R516', '61.9')), ('ser', R('R517', '249')), ('net', 'FWD_PAD'),
-           ('sh', R('R518', '61.9')), ('ser', C('C530', '1nF')), ('net', 'FWD_RF'), ('sh', R('R519', '47'))]
+    rev = [('net', 'CPL_REV'), ('sh', R('R521', '100')), ('ser', R('R522', '75')), ('net', 'REV_PAD'),
+           ('sh', R('R523', '100')), ('ser', C('C534', '1nF')), ('net', 'REV_RF'), ('sh', R('R524', '49.9'))]
+    fwd = [('net', 'CPL_FWD'), ('sh', R('R516', '62')), ('ser', R('R517', '249')), ('net', 'FWD_PAD'),
+           ('sh', R('R518', '62')), ('ser', C('C530', '1nF')), ('net', 'FWD_RF'), ('sh', R('R519', '49.9'))]
     # Lay both arms out once to find a common detector column, then draw them for real.
     c1 = ladder(Block(LIB), fx, yF, fwd)[2]
     c2 = ladder(Block(LIB), rx, yR, rev)[2]
@@ -471,7 +468,7 @@ def block_coupler():
     detector(b, rx, yR, rev, 'U506', 'REV_VOUT', ('R525', 'RF_REF_DET'), 'C535', ('C536', 'C537'), en_x)
     note(b, 'BDCN-20-13+: ~23.5 dB coupling at 437 MHz, 0.17 dB loss, directivity only 12-13 dB: REF is good\n'
             'for open/short/VSWR > ~2.5 detection, not precision VSWR. FWD at 30 dBm = +6.5 dBm -> 20 dB pi pad\n'
-            '(61.9/249/61.9) -> -13.5 dBm into U505. REF -> 10 dB pad (95.3/71.5/95.3). LT5534 range -60..0 dBm,\n'
+            '(62/249/62) -> -13.5 dBm into U505. REF -> 10 dB pad (100/75/100). LT5534 range -60..0 dBm,\n'
             '~41 mV/dB, VOUT 0.14-2.4 V straight into STM32 ADC4: RF_FWD_DET = PD11 (ADC4_IN15),\n'
             'RF_REF_DET = PD12 (ADC4_IN16). Detectors enabled only while PA_EN is high (7 mA each).')
     return b
@@ -495,7 +492,7 @@ def block_switch():
         ('sh', C('C543', '6.8pF', mpn='GJM1555C1H6R8WB01D'))])
     vx, vy = b.pin('U507', '7')
     b.wire((vx, vy), (vx, vy - 15.24))
-    ladder(b, vx, vy - 15.24, [('net', '+3V3', None), ('pwr', '+3V3'), ('sh', C('C538', '2.2nF'))])
+    ladder(b, vx, vy - 15.24, [('net', '+3V3', None), ('pwr', '+3V3'), ('sh', C('C538', '1nF'))])
     # CTRL: 10k/10k divider to 1.65 V; Q501 pulls it low (TX) while PA_EN is high.
     cx, cy = b.pin('U507', '5')
     t = Block(LIB)
@@ -574,8 +571,8 @@ def block_rx():
     b.wire((a, 0), (a, -10.16), b.pin('R533', '1'))
     b.wire(b.pin('R533', '2'), (bx, -10.16), (bx, 0))
     ladder(b, bx, 0, [
-        ('net', 'RX_POST'), ('gap', 12.7), ('sh', R('R534', '95.3')), ('ser', R('R535', '71.5')), ('net', 'LR_RX_IN'),
-        ('sh', R('R536', '95.3')), ('tp', TP2('TP506'), '<= +8 dBm est.'),
+        ('net', 'RX_POST'), ('gap', 12.7), ('sh', R('R534', '100')), ('ser', R('R535', '75')), ('net', 'LR_RX_IN'),
+        ('sh', R('R536', '100')), ('tp', TP2('TP506'), '<= +8 dBm est.'),
         ('ser', C('C548', '39pF')), ('net', 'RXM1'), ('sh', C('C549', '4.7pF')),
         ('ser', L('L511', '47nH', mpn='LQW15AN47NJ00D')), ('net', 'LR_RFI', 'out')])
     note(b, 'SAW before LNA (blocking first; costs ~1.4 dB NF). TA0692A: 433 MHz centre, >= 20 MHz BW, 1.4 dB IL,\n'
@@ -682,11 +679,11 @@ def block_hf():
     end, m, clear = ladder(b, 0, 0, [
         ('net', 'LR_RFO_HF', 'in'), ('up', L('L512', '18nH'), 'L:LR_VR_PA'),
         ('ser', L('L513', '1.5nH', mpn='LQW15AN1N5C00D')), ('net', 'HF1'), ('ser', C('C560', '6.8pF')),
-        ('net', 'HF2'), ('sh', C('C561', '2.7pF')), ('par', L('L514', '1.6nH', mpn='LQW15AN1N6C00D'), C('C562', '1.1pF')),
+        ('net', 'HF2'), ('sh', C('C561', '2.7pF')), ('par', L('L514', '1.5nH', mpn='LQW15AN1N5C00D'), C('C562', '1.1pF')),
         ('net', 'HF3'), ('mark', 'hf3'), ('sh', C('C565', '1.2pF')), ('ser', L('L516', '1.1nH')),
         ('net', 'RF_ANT_HF'), ('sh', C('C566', '2.0pF')), ('sh', DNP('L517', 'L', L0402))])
     j = part('Connector:Conn_Coaxial', 'J501', 'U.FL 2.4 GHz', 'Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical',
-             mpn='U.FL-R-SMT-1(10)')
+             mpn='U.FL-R-SMT-1(60)')
     j.pop('lib'), j.pop('ref'), j.pop('value')
     jx = csnap(clear + 2.54) + 5.08
     b.sym('Connector:Conn_Coaxial', 'J501', 'U.FL 2.4 GHz', jx, 0, 0, nets={'1': 'RF_ANT_HF', '2': 'P:GND'},

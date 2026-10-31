@@ -12,6 +12,7 @@ KiCad 10 python; edits ../proves_radio_stick_V4.kicad_pcb in place.
 """
 import json, math, os, re, sys
 import pcbnew
+import v4_zones
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_pcb')
@@ -41,10 +42,11 @@ def via(b, net, x, y, d=0.6, drill=0.3):
     b.Add(v)
 
 PA = '/RF/PA_VCC'
+RUN_Y = 87.4         # B.Cu PA_VCC run: its copper stops 0.5 mm below the edge band (v4_zones.EDGE_BANDS)
 
 def pa_vcc(b):
-    """Review section 3: U503 -> 1.0 mm B.Cu north on x 194.2 -> west on y 87.0 (above the
-    PA square) -> up to the L507 cold-end cap column; taps for C529 and Vbias pin 1."""
+    """Review section 3: U503 -> 1.0 mm B.Cu north on x 194.2 -> west on y 87.4 (above the
+    PA square, below the B.Cu edge band) -> up to the L507 cold-end cap column; taps for C529 and Vbias pin 1."""
     if any(t.GetNetname() == PA for t in b.GetTracks()):
         return
     x5, y5 = pad_xy(b, 'U503', '5')
@@ -56,19 +58,19 @@ def pa_vcc(b):
         via(b, PA, 195.0, y)
         track(b, PA, pcbnew.F_Cu, 0.6, [(195.6, y5), (195.0, y)])
     track(b, PA, pcbnew.B_Cu, 1.0, [(195.0, ty - 0.5), (195.0, ty + 0.5)])
-    track(b, PA, pcbnew.B_Cu, 1.0, [(195.0, ty - 0.5), (194.2, ty - 1.3), (194.2, 87.8), (193.4, 87.0),
-                                    (182.3, 87.0)])
-    for y in (86.55, 87.45):
+    track(b, PA, pcbnew.B_Cu, 1.0, [(195.0, ty - 0.5), (194.2, ty - 1.3), (194.2, 88.2), (193.4, RUN_Y),
+                                    (182.3, RUN_Y)])
+    for y in (RUN_Y - 0.45, RUN_Y + 0.45):
         via(b, PA, 182.3, y)
     # F.Cu cap column: 22u/10u at the top, 100 pF nearest L507 (R11 order).
     c23 = pad_xy(b, 'C523', '1')
     l07 = pad_xy(b, 'L507', '1')
     track(b, PA, pcbnew.F_Cu, 0.8, [(183.45, c23[1]), (183.45, l07[1])])
-    track(b, PA, pcbnew.F_Cu, 0.8, [(182.3, 86.55), (182.3, 87.45), (183.45, 87.45)])
+    track(b, PA, pcbnew.F_Cu, 0.8, [(182.3, RUN_Y - 0.45), (182.3, RUN_Y + 0.45), (183.45, RUN_Y + 0.45)])
     for ref in ('C524', 'C521', 'C522', 'C523'):
         x, y = pad_xy(b, ref, '1')
         track(b, PA, pcbnew.F_Cu, 0.5, [(x, y), (183.45, y)])
-    # C529 22 uF sits on B.Cu with its PA_VCC pad centred on the y 87.0 run (LR-12 moved it off F.Cu).
+    # C529 22 uF sits on B.Cu with its PA_VCC pad centred on the y 87.4 run (LR-12 moved it off F.Cu).
     # Vbias pin 1 and C520 from a via on the B.Cu run (outside the PA square).
     px, py = pad_xy(b, 'U502', '1')
     via(b, PA, 194.2, py)
@@ -168,6 +170,7 @@ HAND = [
     ('+3V3', B, 0.25, [(210.6, 89.31), (212.6, 89.31)]),
     ('+3V3', F, 0.25, [(212.6, 89.31), (213.45, 89.32)]),
 ]
+# The REV detector's +3V3 via (178.75, 84.9) sits in the gap between the two B.Cu edge bands.
 HAND_VIAS = [('/RF/LR_VDCC', 202.32, 93.75), ('+3V3', 178.75, 84.9), ('GND', 168.65, 93.3),
              ('/RF/LR_VPAX1', 210.1, 94.85), ('/RF/LR_VDCC1', 209.4, 95.45), ('/RF/LNA_SD', 209.9, 96.75), ('/RF/SW_CTRL', 165.65, 95.92),
              ('/RF/RF_LR_TX', 208.75, 97.3), ('GND', 176.6, 86.2), ('+3V3', 168.95, 95.25), ('+3V3', 212.35, 93.4), ('RF_FWD_DET', 230.95, 101.3), ('RF_REF_DET', 231.1, 100.5),
@@ -223,9 +226,10 @@ PAD_VIAS.update({'C541': 0.3, 'C542': 0.3, 'C543': 0.3})          # LPF shunts (
 PAD_VIAS.update({'TP50%d' % i: 0.9 for i in range(1, 7)})         # probe GND pads
 SECOND_VIA = {'C541': 0.6, 'C542': 0.6, 'C543': 0.6, 'C524': 0.7, 'C525': 0.7}
 PA_RING_N = 16         # R14: >= 10 GND vias within 1.5 mm of the body
-ROW = (188.0, [85.0, 86.0, 88.0, 89.0, 90.0, 91.0, 92.0])          # LR-12, clear of the y 87 PA_VCC run
+ROW = (188.0, [85.0, 86.0, 88.6, 89.4, 90.2, 91.0, 92.0])          # LR-12, clear of the y 87.4 PA_VCC run
 EDGE = (151.1, 84.3, 212.6, 117.19)                                 # RF half of the outline
 EDGE_IN, EDGE_PITCH, EDGE_TOP_END = 0.8, 2.5, 200.0
+BAND_PITCH = 1.2
 
 class Space:
     """Other-net copper and every hole, bucketed by 1 mm, for legal via sites."""
@@ -255,6 +259,8 @@ class Space:
             return False
         pt = P(x, y)
         if any(z.Outline().Collide(pt, int(r * MM)) for z in self.keepouts):
+            return False
+        if self.net != 'GND' and any(x0 - r < x < x1 + r and y0 - r < y < y1 + r for x0, y0, x1, y1 in v4_zones.GND_VIA_ONLY):
             return False
         for it in self.grid.get((int(x), int(y)), ()):
             is_via = it.Type() == pcbnew.PCB_VIA_T
@@ -300,7 +306,7 @@ def pad_via(sp, f, p, reach):
     return spot
 
 def plane_vias(b, sp):
-    """+3V3 pads in the RF half without a hand track get their In2 via before the GND vias
+    """+3V3 pads in the RF half without a hand track get their In3 plane via before the GND vias
     take the room (the maze's plane ties come last)."""
     tracks = [t for t in b.GetTracks() if t.GetNetname() == '+3V3' and t.Type() == pcbnew.PCB_TRACE_T]
     n = 0
@@ -355,6 +361,18 @@ def gnd_vias(b):
             if sp.free(ROW[0] + dx, y, 0.46, 0.2):
                 sp.put(ROW[0] + dx, y); row += 1
                 break
+    # Edge bands: two staggered rows of 0.6/0.3 vias tie every GND layer to the bared copper.
+    band = 0
+    for name in v4_zones.EDGE_BANDS:
+        bx0, by0, bx1, by1 = v4_zones.band_box(name)
+        for k, y in enumerate((by0 + 0.55, by1 - 0.55)):
+            x = bx0 + 0.5 + 0.6 * k
+            while x < bx1 - 0.4:
+                for dx in (0, 0.2, -0.2):
+                    if sp.free(x + dx, y, 0.6, 0.3):
+                        sp.put(x + dx, y, 0.6, 0.3); band += 1
+                        break
+                x += BAND_PITCH
     edge = 0
     x0, y0, x1, y1 = EDGE
     # The top edge stops at x 200: east of it the y 85-88 band carries the SPI bus to the MCU.
@@ -370,7 +388,7 @@ def gnd_vias(b):
             if spot:
                 sp.put(*spot); edge += 1
             s += EDGE_PITCH
-    print('gnd vias: pads', placed, 'missed', missed, 'PA ring', ring, 'row', row, 'edge', edge)
+    print('gnd vias: pads', placed, 'missed', missed, 'PA ring', ring, 'row', row, 'band', band, 'edge', edge)
 
 def drop_dangling(b, drc_json):
     stale = {i['uuid'] for v in json.load(open(drc_json))['violations']
@@ -429,13 +447,13 @@ def ses(b, ses_in):
 STITCH = 2.5
 
 def stitch(b):
-    """GND vias on a 2.5 mm grid over the RF section, where F.Cu, B.Cu and In1 all have
-    GND fill around the via (R24) and In2 is plane all round (no In2 track), plus one in each GND fill fragment without a via."""
+    """GND vias on a 2.5 mm grid over the RF section, where F.Cu, B.Cu, In1 and In4 all have
+    GND fill around the via (R24, In2 GND fill means no In2 track) and the In3 +3V3 plane is whole round it, plus one in each GND fill fragment without a via."""
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     gz = lambda layer: [z for z in b.Zones() if z.GetNetname() == 'GND' and z.GetLayer() == layer
                         and not z.GetIsRuleArea()]
-    need = [gz(pcbnew.F_Cu), gz(pcbnew.B_Cu), gz(pcbnew.In1_Cu)]
-    in2 = [z for z in b.Zones() if z.GetLayer() == pcbnew.In2_Cu and not z.GetIsRuleArea()]
+    need = [gz(pcbnew.F_Cu), gz(pcbnew.B_Cu), gz(pcbnew.In1_Cu), gz(pcbnew.In2_Cu), gz(pcbnew.In4_Cu)]
+    in3 = [z for z in b.Zones() if z.GetLayer() == pcbnew.In3_Cu and not z.GetIsRuleArea()]
     holes = [(t.GetX() / MM, t.GetY() / MM) for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]
     holes += [(p.GetX() / MM, p.GetY() / MM) for f in b.GetFootprints() for p in f.Pads() if p.GetDrillSize().x > 0]
     ring = [(0.0, 0.0)] + [(0.55 * math.cos(a * math.pi / 4), 0.55 * math.sin(a * math.pi / 4)) for a in range(8)]
@@ -444,7 +462,7 @@ def stitch(b):
         return all((x - hx) ** 2 + (y - hy) ** 2 > 1.0 for hx, hy in holes) and \
             all(any(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy)) for z in zs)
                 for zs in need for dx, dy in ring) and \
-            all(any(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy)) for z in in2) for dx, dy in ring)
+            all(any(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy)) for z in in3) for dx, dy in ring)
 
     added = 0
     y = RF_ZONE[1] + 1.0

@@ -14,6 +14,7 @@ drc() { (cd .. && $RUN kicad-cli pcb drc --format json --severity-all -o "$W/$1"
 
 git checkout "${BASE:-ecaecd0}" -- ../proves_radio_stick_V4.kicad_pcb   # the V3-derived board before routing
 $RUN python3 sync_v4_pcb.py "$NET"
+python3 v4_stackup.py          # six copper layers before the pcbnew steps use In3/In4
 $RUN python3 rf_lines.py
 $RUN python3 v4_zones.py
 drc drc0.json

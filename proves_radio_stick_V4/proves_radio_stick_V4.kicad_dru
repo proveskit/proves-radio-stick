@@ -20,5 +20,11 @@
   (condition "A.Type == 'Zone' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu')")
   (constraint edge_clearance (min 0.3mm)))
 (rule "Plane edge keep-back"
-  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu')")
+  (condition "A.Type == 'Zone' && (A.Layer == 'In1.Cu' || A.Layer == 'In2.Cu' || A.Layer == 'In3.Cu' || A.Layer == 'In4.Cu')")
   (constraint edge_clearance (min 0.5mm)))
+
+# DECISIONS row 39: the bared edge bands touch the enclosure rail and the clamp, so only GND vias
+# (filled and capped, so their copper is bare too) may sit in them.
+(rule "Edge band: GND vias only"
+  (condition "A.Type == 'Via' && A.NetName != 'GND' && (A.intersectsArea('v4_band_top_b1') || A.intersectsArea('v4_band_top_b2') || A.intersectsArea('v4_band_top_f'))")
+  (constraint disallow via))

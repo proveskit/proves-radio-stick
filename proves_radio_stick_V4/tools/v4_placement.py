@@ -94,7 +94,7 @@ PLACE = {
     'C521': (184.00, 88.35, 0, 'F'),
     'C522': (184.00, 87.25, 0, 'F'),
     'C523': (184.30, 85.70, 0, 'F'),       # 10 uF 0805
-    'C529': (186.20, 86.05, 90, 'B'),      # 22 uF 0805 (LS-13) on the B.Cu PA_VCC run, off the LR-12 via row
+    'C529': (186.20, 88.35, 270, 'B'),     # 22 uF 0805 (LS-13), PA_VCC pad up on the B.Cu y 87.4 run, below the edge band
 
     # ---- D4: PA bias and temperature ----
     'R515': (186.00, 98.30, 0, 'F'),
