@@ -1,0 +1,6 @@
+(version 1)
+# Layout review r1 section 4: W 0.36 mm microstrip with the GND pour 0.5 mm away.
+(rule "RF pour keep-back"
+  (layer outer)
+  (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
+  (constraint clearance (min 0.5mm)))

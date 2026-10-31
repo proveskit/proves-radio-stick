@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""V4 design rules: RF netclass clearance and the 0.5 mm GND-pour keep-back.
+
+The RF netclass used to carry the 0.5 mm pour clearance as its general
+clearance, which also applied pad-to-pad inside 0402 parts (0.4 mm gap), the
+QFN pins (0.25 mm) and the QPC1022 (0.2 mm). The netclass now has 0.2 mm, and
+a custom rule keeps copper pours 0.5 mm from RF copper (review section 4).
+Also adds the detector pad nets LS-06 listed to the RF class.
+
+Plain python, idempotent: python3 v4_rules.py
+"""
+import json, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PRO = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_pro')
+DRU = os.path.join(HERE, '..', 'proves_radio_stick_V4.kicad_dru')
+EXTRA_RF = ['/RF/FWD_PAD', '/RF/FWD_RF', '/RF/REV_PAD', '/RF/REV_RF']
+
+RULES = '''(version 1)
+# Layout review r1 section 4: W 0.36 mm microstrip with the GND pour 0.5 mm away.
+(rule "RF pour keep-back"
+  (layer outer)
+  (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
+  (constraint clearance (min 0.5mm)))
+'''
+
+pro = json.load(open(PRO))
+ns = pro['net_settings']
+for c in ns['classes']:
+    if c['name'] == 'RF':
+        c['clearance'] = 0.2
+pats = ns['netclass_patterns']
+for n in EXTRA_RF:
+    if not any(p['pattern'] == n for p in pats):
+        pats.append({'netclass': 'RF', 'pattern': n})
+json.dump(pro, open(PRO, 'w'), indent=2)
+open(PRO, 'a').write('\n')
+open(DRU, 'w').write(RULES)
+print('rules written')

@@ -5,6 +5,9 @@ Does what KiCad's "Update PCB from Schematic" does (drop footprints the
 netlist lost, add new ones, assign every pad's net), then clears the old E22
 region (tracks, vias, small zones) and places the RF parts from v4_placement.PLACE.
 
+Footprints in v4_placement.FOOTPRINT replace the schematic's footprint field
+(project-local EP via variants). The board outline's left edge moves to x 151.1.
+
 Usage (KiCad 10 python): python3 sync_v4_pcb.py <netlist.xml>
 Overwrites ../proves_radio_stick_V4.kicad_pcb. Run it on the V3 board copy only once.
 """
@@ -24,11 +27,12 @@ def P(x, y): return pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 def inside(pt, box): return box[0] <= pt.x / MM <= box[2] and box[1] <= pt.y / MM <= box[3]
 
 # ------------------------------------------------------------------ netlist
+from v4_placement import PLACE, FOOTPRINT
 root = ET.parse(sys.argv[1]).getroot()
 comps, pad_net = {}, {}
 for c in root.iter('comp'):
     props = {p.get('name'): p.get('value') for p in c.iter('property')}
-    comps[c.get('ref')] = dict(fp=c.findtext('footprint'), value=c.findtext('value'),
+    comps[c.get('ref')] = dict(fp=FOOTPRINT.get(c.get('ref'), c.findtext('footprint')), value=c.findtext('value'),
                                dnp='dnp' in props)
 for n in root.iter('net'):
     for node in n.iter('node'):
@@ -106,8 +110,22 @@ for z in list(b.Zones()):
             inside(bb.Centre(), ISLAND):
         b.Delete(z)
 
+# ------------------------------------------------------------------ outline
+LEFT_EDGE = 151.1    # was 165.0; the 0.1 mm line straddles it (board edge x 151.05)
+for d in b.GetDrawings():
+    if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_RECT:
+        s, e = d.GetStart(), d.GetEnd()
+        if s.x < e.x:
+            d.SetStart(pcbnew.VECTOR2I(int(LEFT_EDGE * MM), s.y))
+        else:
+            d.SetEnd(pcbnew.VECTOR2I(int(LEFT_EDGE * MM), e.y))
+# E22-era silkscreen labels for its test points.
+for d in list(b.GetDrawings()):
+    if d.GetClass() == 'PCB_TEXT' and d.GetText() in ('Ebyte E22-400M30S', 'CS0', 'SCK', 'MOSI', 'MISO',
+                                                      'BUSY', 'DIO1', 'RF_RST'):
+        b.Delete(d)
+
 # ------------------------------------------------------------------ placement
-from v4_placement import PLACE
 for ref, (x, y, rot, side) in PLACE.items():
     f = have[ref]
     if f.IsFlipped() != (side == 'B'):

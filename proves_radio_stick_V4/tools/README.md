@@ -14,8 +14,31 @@ needed for the routing step.
 | 5. DSN | `python3 tools/route_v3.py dsn v3.dsn` | Specctra export without the outer pours, plus a via-to-via clearance rule |
 | 6. Route | `javac -proc:none -cp freerouting.jar tools/FreeroutingHeadless.java` then `java -cp freerouting.jar:tools FreeroutingHeadless v3.dsn v3.ses 80 [via_cost ripup_cost]` | Freerouting's batch router with the inner planes closed to tracks; keeps the pass with the fewest open connections. Results vary run to run: try a few cost pairs (50 100, 20 100, 50 300, 30 60) and keep the best |
 | 7. Import | `python3 tools/route_v3.py ses v3.ses && python3 tools/route_v3.py finish` | Imports the session, spreads vias to the 0.5 mm hole rule, adds GND stitching (and a via in every GND fragment), refills |
-| 8. Close | DRC to JSON, then `python3 tools/maze_v3.py --from-drc drc.json` | Grid maze router for whatever is still open; ties +3V3/GND ends to their plane when a point-to-point path does not exist |
+| 6. Close | DRC to JSON, then `python3 tools/maze_v3.py --from-drc drc.json` | Grid maze router for whatever is still open; ties +3V3/GND ends to their plane when a point-to-point path does not exist |
 | 9. Order files | `python3 tools/jlc_export.py` | Gerbers, drills, BOM and CPL into `jlcpcb/` in V2's format |
 
 Freerouting's own command line ignores the pass limit and never writes the session
 file in 2.1.0, which is why `FreeroutingHeadless.java` drives the router directly.
+
+# V4 board tools
+
+Same container as V3. All commands run from `proves_radio_stick_V4/tools/`
+with KiCad 10 python unless marked plain python. Start from the committed V3-derived board
+(`git checkout ecaecd0 -- ../proves_radio_stick_V4.kicad_pcb` restores it) and run the steps in order, or run them all with
+`RUN=<kicad wrapper> ./build_v4.sh <netlist.xml> [workdir]`.
+
+Freerouting (`route_v4.py dsn` and `ses`, driven as in V3 steps 5-7) is kept for experiments: on V4 it stalled
+with about 170 connections open, so the grid maze router closes the board instead.
+
+| Step | Command | What it does |
+|---|---|---|
+| 0. Footprints | `python3 make_ep_footprints.py` | EP via-field variants of the U501/U502/U508 footprints in `proves_rf.pretty` (review LS-04) |
+| 0b. Rules | `python3 v4_rules.py` (plain python) | RF netclass clearance 0.2 mm plus `proves_radio_stick_V4.kicad_dru`: pours keep 0.5 mm from RF copper; detector pad nets join the RF class |
+| 1. Netlist | `kicad-cli sch export netlist --format kicadxml -o v4.net.xml ../proves_radio_stick_V4.kicad_sch` | |
+| 2. Sync + place | `python3 sync_v4_pcb.py v4.net.xml` | Netlist sync with the `v4_placement.FOOTPRINT` overrides, clears the E22 region, moves the left edge to x 151.1, places from `v4_placement.PLACE` |
+| 3. RF lines | `python3 rf_lines.py` | Every RF net as scripted 0.36 mm F.Cu with mitred corners, then GND via fences (groups `rf_lines`, `rf_fence`; re-runnable) |
+| 4. Pours | `python3 v4_zones.py` | Deletes the E22 keep-out and V3 outer pours; full-board F.Cu/B.Cu GND, In2 GND and a B.Cu no-track area under the PA square |
+| 5. Prep | DRC to `drc0.json`, then `python3 route_v4.py prep drc0.json` | Drops dangling V3 stubs; lays the 1.0 mm PA_VCC run (B.Cu x 194.2 / y 87.0); the `HAND` escapes and vias (LR2021 SPI/DIO fan, VPAX/VDCC caps, TCXO, QPC1022 DC pins, detector RC caps, GND/+3V3 ties); EP ties; drops fence vias that crowd them; locks all copper |
+| 6. Close | DRC to `drc1.json`, then `python3 route_v4.py close drc1.json` | `maze_v4`: routes every open connection, the long `FIRST` runs first, from a hand escape's via when there is one; a connection with no path rips up nearby routes, goes first and requeues them; plane pads get their own via |
+| 7. Finish | `python3 route_v4.py finish` | Hides RF passive refs, renames the board text, GND stitching over the RF section and in every GND fragment, refill |
+| 8. Check | `kicad-cli pcb drc --format json --severity-all -o drc.json ../proves_radio_stick_V4.kicad_pcb` | |

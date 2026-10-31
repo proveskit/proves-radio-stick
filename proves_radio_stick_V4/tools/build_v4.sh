@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Rebuild the V4 board from the committed V3-derived copy: steps 2-5 and 8-10 of the
+# README's "V4 board tools" table, in order. Usage, from proves_radio_stick_V4/tools/:
+#   ./build_v4.sh <netlist.xml> [workdir]
+# Set RUN to a wrapper that provides KiCad 10 python and kicad-cli (for example a docker
+# shim); leave it empty when they are on PATH. The DRC JSON files land in workdir.
+set -euo pipefail
+NET=${1:?netlist xml from kicad-cli sch export netlist --format kicadxml}
+W=${2:-/tmp/v4-build}
+RUN=${RUN:-}
+cd "$(dirname "$0")"
+mkdir -p "$W"
+drc() { (cd .. && $RUN kicad-cli pcb drc --format json --severity-all -o "$W/$1" proves_radio_stick_V4.kicad_pcb >/dev/null); }
+
+git checkout "${BASE:-ecaecd0}" -- ../proves_radio_stick_V4.kicad_pcb   # the V3-derived board before routing
+$RUN python3 sync_v4_pcb.py "$NET"
+$RUN python3 rf_lines.py
+$RUN python3 v4_zones.py
+drc drc0.json
+$RUN python3 route_v4.py prep "$W/drc0.json"
+drc drc1.json
+$RUN python3 route_v4.py close "$W/drc1.json"
+$RUN python3 route_v4.py finish
+drc drc.json
+python3 - "$W/drc.json" <<'PY'
+import collections, json, sys
+d = json.load(open(sys.argv[1]))
+c = collections.Counter(v['type'] for v in d['violations'] if v['severity'] == 'error')
+print('errors', dict(c), 'unconnected', len(d['unconnected_items']))
+PY
