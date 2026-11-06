@@ -26126,7 +26126,7 @@
 		(layer "F.Cu")
 		(uuid "9a95b620-66b8-4842-acf2-640ba2a73cf2")
 		(at 168 94.5 -90)
-		(descr "Qorvo QPC1022 SPDT, 9-pad LGA 1.1 x 1.5 x 0.375 mm. Pad grid 0.4 mm, centre GND paddle with a 0.30/0.20 mm via in pad (filled and capped). UNVERIFIED against the Qorvo package drawing: check before order.")
+		(descr "Qorvo QPC1022 SPDT, 9-pad LGA 1.1 x 1.5 x 0.375 mm. Pad grid 0.4 mm, centre GND paddle with a 0.30/0.20 mm via in pad (filled and capped). Grid, pad sizes and pin 1 match the CERN, OreSat (KiCad and Eagle) and AMSAT PacSat QPC1022 footprints (DECISIONS row 42).")
 		(tags "QPC1022 LGA")
 		(property "Reference" "U507"
 			(at 4.2 0 0)

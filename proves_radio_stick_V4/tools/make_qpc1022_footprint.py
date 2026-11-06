@@ -32,7 +32,7 @@ def main():
 	(version 20260206)
 	(generator "v4_tools")
 	(layer "F.Cu")
-	(descr "Qorvo QPC1022 SPDT, 9-pad LGA 1.1 x 1.5 x 0.375 mm. Pad grid 0.4 mm, centre GND paddle with a 0.30/0.20 mm via in pad (filled and capped). UNVERIFIED against the Qorvo package drawing: check before order.")
+	(descr "Qorvo QPC1022 SPDT, 9-pad LGA 1.1 x 1.5 x 0.375 mm. Pad grid 0.4 mm, centre GND paddle with a 0.30/0.20 mm via in pad (filled and capped). Grid, pad sizes and pin 1 match the CERN, OreSat (KiCad and Eagle) and AMSAT PacSat QPC1022 footprints (DECISIONS row 42).")
 	(tags "QPC1022 LGA")
 	(attr smd)
 	(property "Reference" "REF**" (at 0 -1.6 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))

@@ -22359,7 +22359,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "C0402C0G1R1B500NTB"
+		(property "MPN" "GJM1555C1H1R1WB01D"
 			(at 95.25 407.67 0)
 			(effects
 				(font
@@ -22368,7 +22368,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC Part" "C778206"
+		(property "LCSC Part" "C88879"
 			(at 95.25 407.67 0)
 			(effects
 				(font

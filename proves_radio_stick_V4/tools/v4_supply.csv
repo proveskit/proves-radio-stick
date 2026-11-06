@@ -12,7 +12,7 @@ value,footprint,refs,lcsc,mpn,manufacturer,basic_or_extended,stock_seen,status,s
 39pF,C_0402_1005Metric,C548,C1563,0402CG390J500NT,FH,Extended,102400,CONFIRMED,https://www.lcsc.com/product-detail/C1563.html,C0G 50V +-5%; JLC Extended https://jlcpcb.com/partdetail/C1563
 4.7pF,C_0402_1005Metric,C549,C161327,GJM1555C1H4R7BB01D,Murata,Extended,59450,CONFIRMED,https://www.lcsc.com/product-detail/C161327.html,C0G 50V +-0.1pF (B)
 2.7pF,C_0402_1005Metric,C561,C76904,GJM1555C1H2R7BB01D,Murata,Extended,8400,CONFIRMED,https://www.lcsc.com/product-detail/C76904.html,C0G 50V +-0.1pF (B)
-1.1pF,C_0402_1005Metric,C562,C778206,C0402C0G1R1B500NTB,EYANG,Extended,1080 (JLC),CONFIRMED,https://jlcpcb.com/kr/partdetail/826900-C0402C0G1R1B500NTB/C778206,C0G 50V +-0.1pF (B per MPN). Murata GJM1555C1H1R1BB01D C161308 is out of stock; GJM..1R1WB01D C88879 has only 170. LCSC page says part not found; stock is JLC-side and barely >1000
+1.1pF,C_0402_1005Metric,C562,C88879,GJM1555C1H1R1WB01D,Murata,Extended,1447 (JLC 2026-11-06),CONFIRMED,https://jlcpcb.com/partdetail/C88879,C0G 50V +-0.05pF. Swapped 2026-11-06: EYANG C0402C0G1R1B500NTB C778206 had 0 at JLC
 18pF,C_0402_1005Metric,C564,C1549,0402CG180J500NT,FH,Basic,,CONFIRMED,https://jlcpcb.com/partdetail/C1549,C0G 50V +-5%
 1.2pF,C_0402_1005Metric,C565,C72135,GJM1555C1H1R2BB01D,Murata,Extended,2750,CONFIRMED,https://www.lcsc.com/product-detail/C72135.html,C0G 50V +-0.1pF (B)
 2.0pF,C_0402_1005Metric,C566,C161316,GJM1555C1H2R0BB01D,Murata,Extended,264760,CONFIRMED,https://www.lcsc.com/product-detail/C161316.html,C0G 50V +-0.1pF (B)

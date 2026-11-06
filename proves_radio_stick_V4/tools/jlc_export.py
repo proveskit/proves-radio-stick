@@ -2,14 +2,16 @@
 """Write the JLCPCB order files for V4 into ../jlcpcb/ (run inside the KiCad 10 container).
 
   gerber/            Gerbers + Excellon drills, and GERBER-proves_radio_stick_V4.zip
-  production_files/  BOM-proves_radio_stick_V4.csv  (Comment,Designator,Footprint,LCSC,Quantity)
-                     CPL-proves_radio_stick_V4.csv  (Designator,Val,Package,Mid X,Mid Y,Rotation,Layer)
+  production_files/  BOM-proves_radio_stick_V4.csv     (Comment,Designator,Footprint,LCSC,Quantity)
+                     CPL-proves_radio_stick_V4.csv     (Designator,Val,Package,Mid X,Mid Y,Rotation,Layer)
+                     CONSIGN-proves_radio_stick_V4.csv (the BOM lines with no LCSC number)
 
-Same layout as V2's files. CPL rotations get JLC's per-package offsets: taken from V2's
-CPL where V2 used the same footprint, otherwise from ROTATION_OFFSET below. Check the
-rotations in JLC's placement preview before ordering either way.
+Every fitted part is in the BOM and the CPL. Consigned parts have an empty LCSC cell, so JLC's
+BOM step matches them to your consigned stock. CPL rotations get JLC's offsets from
+LCSC_ROTATION (per part and side) or ROTATION_OFFSET (per package, top side). Check the parts
+the script prints in JLC's placement preview before you confirm the order.
 """
-import csv, io, os, re, subprocess, zipfile
+import csv, math, os, re, subprocess, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRJ = os.path.join(HERE, '..')
@@ -19,19 +21,47 @@ GERB = os.path.join(OUT, 'gerber')
 PROD = os.path.join(OUT, 'production_files')
 PCB = os.path.join(PRJ, NAME + '.kicad_pcb')
 SCH = os.path.join(PRJ, NAME + '.kicad_sch')
-V2_CPL = os.path.join(PRJ, '..', 'proves_radio_stick_V2', 'jlcpcb', 'production_files',
-                      'CPL-proves_radio_stick_V2.csv')
-V2_PCB = os.path.join(PRJ, '..', 'proves_radio_stick_V2', 'proves_radio_stick_V2.kicad_pcb')
 
-# Footprints new since V2 (offsets as in the kicad-jlcpcb-tools rotation table).
+# Top-side offsets from the JLCKicadTools table (jlc_kicad_tools/cpl_rotations_db.csv, which
+# kicad-jlcpcb-tools also seeds from). JLC's EasyEDA footprints for these packages put pin 1
+# bottom-left with the first row along the bottom: KiCad's footprint turned 90 degrees clockwise.
 ROTATION_OFFSET = [
     (r'^LQFP-', 270),
-    (r'^SOT-23', 180),
-    (r'^Crystal_SMD_', 0),
+    (r'^SOT-23', 270),
+    (r'^SOT-353', 180),
+    (r'^SOT-363', 180),
+    (r'^QFN-(16|20|24|28|32|40|48)-', 270),
+    (r'^Qorvo_DFN-', 270),
+    (r'^USB_C_Receptacle_HRO_TYPE-C-31-M-12', 180),
 ]
+
+# Per LCSC part and side, from JLC's own placement preview of the V3 order (2026-11-03, same
+# positions as V4): U4 C7519 on top at KiCad -90 sat 90 degrees off at offset 0, U19 C131941 on
+# the bottom at 90 sat 180 degrees off. C131941 on top (U503) is inferred from the bottom result
+# through kicad-jlcpcb-tools' bottom rule (180 - rotation - offset), so it is unconfirmed.
+LCSC_ROTATION = {
+    ('C7519', 'top'): 270,
+    ('C131941', 'bottom'): 180,
+    ('C131941', 'top'): 180,
+}
+
+# Parts with a pin 1 or polarity to confirm by eye in JLC's placement preview.
+PIN1_CHECK = r'^(U|Q|D|Y|J|FL)\d'
+
+# Footprints whose KiCad origin is pin 1, not the body centre JLC places by: offset to the
+# pad centre in the footprint's own frame (x right, y down, before rotation).
+CENTRE_OFFSET = [
+    (r'^TerminalBlock_Phoenix_MPT-0,5-10-2.54_', (11.43, 0.0)),
+    (r'^PinHeader_2x07_P1.27mm_', (0.635, 3.81)),
+]
+
+# Probe pads with no part on them: in no BOM, CPL or consign list.
+NO_PART = r'^TestPoint_'
+
 
 def run(*args):
     subprocess.run(args, check=True, stdout=subprocess.DEVNULL)
+
 
 def kicad_pos(pcb):
     tmp = '/tmp/pos.csv'
@@ -39,17 +69,6 @@ def kicad_pos(pcb):
         '--exclude-dnp', '-o', tmp, pcb)
     return list(csv.DictReader(open(tmp)))
 
-def v2_offsets():
-    """Package -> JLC rotation offset, learned from V2's KiCad positions vs its CPL."""
-    if not (os.path.exists(V2_CPL) and os.path.exists(V2_PCB)):
-        return {}
-    kicad = {r['Ref']: r for r in kicad_pos(V2_PCB)}
-    off = {}
-    for r in csv.DictReader(open(V2_CPL)):
-        k = kicad.get(r['Designator'])
-        if k:
-            off[r['Package']] = (float(r['Rotation']) - float(k['Rot'])) % 360
-    return off
 
 def gerbers():
     os.makedirs(GERB, exist_ok=True)
@@ -64,53 +83,77 @@ def gerbers():
             if not f.endswith('.pdf'):
                 zf.write(os.path.join(GERB, f), f)
 
+
 def bom():
     tmp = '/tmp/bom.csv'
     run('kicad-cli', 'sch', 'export', 'bom', '--fields', 'Value,Reference,Footprint,LCSC Part,${QUANTITY}',
         '--labels', 'Comment,Designator,Footprint,LCSC,Quantity', '--group-by', 'Value,Footprint,LCSC Part',
         '--ref-range-delimiter', '', '--exclude-dnp', '-o', tmp, SCH)
-    rows = list(csv.DictReader(open(tmp)))
-    missing = [r['Designator'] for r in rows if not r['LCSC']]
-    # Parts with no LCSC number are consigned (or hand-fitted): listed for the order, not in the BOM.
+    rows = []
+    for r in csv.DictReader(open(tmp)):
+        r['Footprint'] = r['Footprint'].split(':')[-1]
+        if not re.match(NO_PART, r['Footprint']):
+            rows.append(r)
+    return rows
+
+
+def write_bom(rows):
+    cols = ['Comment', 'Designator', 'Footprint', 'LCSC', 'Quantity']
+    with open(os.path.join(PROD, 'BOM-%s.csv' % NAME), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        w.writerows([r[c] for c in cols] for r in rows)
     with open(os.path.join(PROD, 'CONSIGN-%s.csv' % NAME), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'Quantity'])
-        for r in rows:
-            if not r['LCSC']:
-                w.writerow([r['Comment'], r['Designator'], r['Footprint'].split(':')[-1], r['Quantity']])
-    with open(os.path.join(PROD, 'BOM-%s.csv' % NAME), 'w', newline='') as f:
-        w = csv.writer(f)
-        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC', 'Quantity'])
-        for r in rows:
-            if r['LCSC']:
-                w.writerow([r['Comment'], r['Designator'], r['Footprint'].split(':')[-1], r['LCSC'], r['Quantity']])
-    return rows, missing
+        w.writerows([r['Comment'], r['Designator'], r['Footprint'], r['Quantity']] for r in rows if not r['LCSC'])
 
-def cpl(bom_rows):
-    fitted = {d for r in bom_rows if r['LCSC'] for d in r['Designator'].split(',')}
-    learned = v2_offsets()
-    unknown = set()
+
+def centre(r):
+    """CPL Mid X/Y: KiCad's position plus CENTRE_OFFSET rotated with the footprint (pos files are y-up)."""
+    x, y = float(r['PosX']), float(r['PosY'])
+    off = next((o for pat, o in CENTRE_OFFSET if re.match(pat, r['Package'])), None)
+    if off is None:
+        return x, y
+    dx, dy = off[0] * (-1 if r['Side'] == 'bottom' else 1), off[1]
+    a = math.radians(float(r['Rot']))
+    return x + dx * math.cos(a) + dy * math.sin(a), y - (-dx * math.sin(a) + dy * math.cos(a))
+
+
+def offset(pkg, lcsc, side):
+    if (lcsc, side) in LCSC_ROTATION:
+        return LCSC_ROTATION[(lcsc, side)]
+    if side == 'top':
+        return next((o for pat, o in ROTATION_OFFSET if re.match(pat, pkg)), 0)
+    return 0
+
+
+def cpl(bom_rows, pos_rows):
+    """Write a CPL row for every BOM part; return the designators to check in JLC's preview."""
+    lcsc = {d: r['LCSC'] for r in bom_rows for d in r['Designator'].split(',')}
+    unplaced = sorted(set(lcsc) - {r['Ref'] for r in pos_rows})
+    if unplaced:
+        raise SystemExit('BOM parts with no position: ' + ' '.join(unplaced))
+    check = []
     with open(os.path.join(PROD, 'CPL-%s.csv' % NAME), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Val', 'Package', 'Mid X', 'Mid Y', 'Rotation', 'Layer'])
-        for r in kicad_pos(PCB):
-            if r['Ref'] not in fitted:
+        for r in pos_rows:
+            if r['Ref'] not in lcsc:
                 continue
-            pkg = r['Package']
-            off = learned.get(pkg)
-            if off is None:
-                off = next((o for pat, o in ROTATION_OFFSET if re.match(pat, pkg)), None)
-            if off is None:
-                unknown.add(pkg)
-                off = 0
-            w.writerow([r['Ref'], r['Val'], pkg, '%.6f' % float(r['PosX']), '%.6f' % float(r['PosY']),
-                        '%.6f' % ((float(r['Rot']) + off) % 360), r['Side']])
-    return unknown
+            x, y = centre(r)
+            rot = (float(r['Rot']) + offset(r['Package'], lcsc[r['Ref']], r['Side'])) % 360
+            w.writerow([r['Ref'], r['Val'], r['Package'], '%.6f' % x, '%.6f' % y, '%.6f' % rot, r['Side']])
+            if re.match(PIN1_CHECK, r['Ref']):
+                check.append(r['Ref'])
+    return check
+
 
 if __name__ == '__main__':
     os.makedirs(PROD, exist_ok=True)
     gerbers()
-    rows, missing = bom()
-    unknown = cpl(rows)
-    print('BOM lines', sum(1 for r in rows if r['LCSC']), '| no LCSC (not in BOM):', ' '.join(missing) or 'none')
-    print('CPL packages with no known rotation offset:', ' '.join(sorted(unknown)) or 'none')
+    rows = bom()
+    write_bom(rows)
+    check = cpl(rows, kicad_pos(PCB))
+    print('BOM lines', len(rows), '| consigned (no LCSC):', ' '.join(r['Designator'] for r in rows if not r['LCSC']) or 'none')
+    print('Check pin 1 in JLC preview:', ' '.join(check))
